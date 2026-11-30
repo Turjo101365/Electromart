@@ -17,7 +17,7 @@ export default function Contact() {
 
   const channels = [
     { icon: 'fa-solid fa-phone', title: t('ct.call'), lines: [num('01700-000700'), t('ct.hours')], href: 'tel:+8801700000700' },
-    { icon: 'fa-solid fa-envelope', title: t('ct.emailUs'), lines: ['support@electromart700.com', t('ct.reply')], href: 'mailto:support@electromart700.com' },
+    { icon: 'fa-solid fa-envelope', title: t('ct.emailUs'), lines: ['support@electromart.com.bd', t('ct.reply')], href: 'mailto:support@electromart.com.bd' },
     { icon: 'fa-solid fa-location-dot', title: t('ct.visit'), lines: [t('ct.addr1'), t('ct.addr2')] },
     { icon: 'fa-brands fa-whatsapp', title: t('ct.whatsapp'), lines: [t('ct.whatsappSub'), num('01700-000700')], href: WHATSAPP },
   ];
@@ -72,7 +72,7 @@ export default function Contact() {
 
             <div className="map-card">
               <iframe
-                title="ElectroMart700"
+                title="ElectroMart"
                 src="https://www.openstreetmap.org/export/embed.html?bbox=90.365%2C23.735%2C90.39%2C23.752&layer=mapnik&marker=23.7436%2C90.3772"
                 loading="lazy"
               />

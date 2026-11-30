@@ -28,7 +28,7 @@ export default function AboutUs() {
       <section className="band band-cream">
         <div className="container about-grid">
           <div className="about-img">
-            <img src={aboutImage} alt="ElectroMart700" />
+            <img src={aboutImage} alt="ElectroMart" />
             <div className="about-badge"><strong>{num('7+')}</strong><span>{t('about.years')}</span></div>
           </div>
           <div>

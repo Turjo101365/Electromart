@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Logo from '../img/LOGO.png';
+import Logo from '../img/logo-icon.png';
 import { api } from '../api';
 import { useShop } from '../context/ShopContext';
 import { useLang } from '../i18n/LanguageContext';
@@ -39,12 +39,12 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-brand">
             <Link to="/" className="brand">
-              <img src={Logo} alt="ElectroMart700" />
-              <span>ElectroMart<b>700</b></span>
+              <img src={Logo} alt="ElectroMart" />
+              <span>Electro<b>Mart</b></span>
             </Link>
             <a href="tel:+8801700000700" className="footer-phone">{num('01700-000700')}</a>
             <p>{t('ft.address')}</p>
-            <p>support@electromart700.com</p>
+            <p>support@electromart.com.bd</p>
             <div className="socials">
               <a href="https://facebook.com" aria-label="Facebook"><i className="fa-brands fa-facebook-f" /></a>
               <a href="https://instagram.com" aria-label="Instagram"><i className="fa-brands fa-instagram" /></a>
@@ -87,7 +87,7 @@ export default function Footer() {
 
       <div className="footer-bottom">
         <div className="container footer-bottom-inner">
-          <p>&copy; {num(new Date().getFullYear())} ElectroMart700. {t('ft.rights')}</p>
+          <p>&copy; {num(new Date().getFullYear())} ElectroMart. {t('ft.rights')}</p>
           <div className="payments">
             <span>{t('ft.accept')}</span>
             <b className="pay-chip">bKash</b>

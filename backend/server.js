@@ -272,7 +272,7 @@ app.use((err, _req, res, _next) => {
 (async () => {
   await migrate();
   await seed();
-  app.listen(PORT, () => console.log(`ElectroMart700 API listening on ${PORT}`));
+  app.listen(PORT, () => console.log(`ElectroMart API listening on ${PORT}`));
 })().catch(e => {
   console.error('Failed to start:', e);
   process.exit(1);
