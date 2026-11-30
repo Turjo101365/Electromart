@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="ElectroMart">
+  <defs>
+    <radialGradient id="em-bg" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#93321f"/>
+      <stop offset="0.6" stop-color="#6d1424"/>
+      <stop offset="1" stop-color="#4a0d18"/>
+    </radialGradient>
+    <linearGradient id="em-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6d88a"/>
+      <stop offset="0.55" stop-color="#e2b04a"/>
+      <stop offset="1" stop-color="#b98221"/>
+    </linearGradient>
+    <linearGradient id="em-cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf6e6"/>
+      <stop offset="1" stop-color="#ead3ac"/>
+    </linearGradient>
+  </defs>
+
+  <!-- medallion -->
+  <circle cx="50" cy="50" r="48" fill="url(#em-bg)"/>
+  <circle cx="50" cy="50" r="46" fill="none" stroke="url(#em-gold)" stroke-width="2.4"/>
+  <circle cx="50" cy="50" r="40.5" fill="none" stroke="#e9c46a" stroke-width="1.6" stroke-dasharray="0.1 3.4" stroke-linecap="round" opacity="0.9"/>
+
+  <!-- four petals on the ring -->
+  <g fill="url(#em-gold)">
+    <path d="M50 1.5 l2.6 4.2 -2.6 4.2 -2.6 -4.2z"/>
+    <path d="M50 90.1 l2.6 4.2 -2.6 4.2 -2.6 -4.2z"/>
+    <path d="M1.5 50 l4.2 -2.6 4.2 2.6 -4.2 2.6z"/>
+    <path d="M90.1 50 l4.2 -2.6 4.2 2.6 -4.2 2.6z"/>
+  </g>
+
+  <g transform="translate(50 56) scale(1.14) translate(-50 -56)">
+  <!-- shopping bag -->
+  <path d="M41 39 v-4.5 a9 9 0 0 1 18 0 V39" fill="none" stroke="url(#em-gold)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M29.5 38.5 h41 l-2.6 33.2 a4 4 0 0 1 -4 3.7 H36.1 a4 4 0 0 1 -4 -3.7z" fill="url(#em-cream)"/>
+  <path d="M29.5 38.5 h41" stroke="url(#em-gold)" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- lightning bolt -->
+  <path d="M54.5 43 L40.5 59.5 H49 L45 72 L60 54 H51.5 L55.5 43z" fill="url(#em-gold)" stroke="#6d1424" stroke-width="1.6" stroke-linejoin="round"/>
+  </g>
+</svg>
