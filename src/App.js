@@ -1,36 +1,66 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { ShopProvider } from './context/ShopContext';
+import Layout from './components/Layout';
 
-// Import all pages
 import HomePage from './pages/HomePage';
+import Product from './pages/Product';
+import ProductDetails from './pages/ProductDetails';
+import Category from './pages/Category';
+import Deals from './pages/Deals';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import OrderSuccess from './pages/OrderSuccess';
+import Wishlist from './pages/Wishlist';
+import TrackOrder from './pages/TrackOrder';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import Product from './pages/Product';
-import Category from './pages/Category';
+import UserProfilePage from './pages/UserProfilePage';
 import AboutUs from './pages/AboutUs';
 import Contact from './pages/Contact';
-import UserProfilePage from './pages/UserProfilePage';
+import FAQ from './pages/FAQ';
+import Policy from './pages/Policy';
+import NotFound from './pages/NotFound';
 
 function App() {
   return (
-    <Router>
-      <Routes>
-        {/* Home Page should come first */}
-        <Route path="/" element={<HomePage />} />
+    <ShopProvider>
+      <Router>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<HomePage />} />
 
-        {/* Authentication Pages */}
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            {/* Shop */}
+            <Route path="/products" element={<Product />} />
+            <Route path="/product/:id" element={<ProductDetails />} />
+            <Route path="/categories" element={<Category />} />
+            <Route path="/category" element={<Navigate to="/categories" replace />} />
+            <Route path="/deals" element={<Deals />} />
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Checkout />} />
+            <Route path="/order-success/:id" element={<OrderSuccess />} />
+            <Route path="/wishlist" element={<Wishlist />} />
+            <Route path="/track-order" element={<TrackOrder />} />
 
-        {/* Other Pages */}
-        <Route path="/products" element={<Product />} />
-        <Route path="/category" element={<Category />} />
-        <Route path="/about" element={<AboutUs />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/profile" element={<UserProfilePage />} />
-      </Routes>
-    </Router>
+            {/* Account */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/signup" element={<SignupPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/profile" element={<UserProfilePage />} />
+
+            {/* Company & help */}
+            <Route path="/about" element={<AboutUs />} />
+            <Route path="/contact" element={<Contact />} />
+            <Route path="/faq" element={<FAQ />} />
+            <Route path="/privacy" element={<Policy type="privacy" />} />
+            <Route path="/terms" element={<Policy type="terms" />} />
+            <Route path="/shipping-returns" element={<Policy type="shipping" />} />
+
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </Router>
+    </ShopProvider>
   );
 }
 

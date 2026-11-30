@@ -1,147 +1,170 @@
-import React from 'react';
-import '../styles/Product.css';
+import React, { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import PageHeader from '../components/PageHeader';
+import ProductCard from '../components/ProductCard';
+import { categories, getCategory, products } from '../data/products';
 
-const products = [
-  {
-    id: 1,
-    name: 'iPhone 15 Pro',
-    price: '$1199',
-    img: '../img/iphone-15-and-iphone-15-plus-in-hand.png',
-  },
-  {
-    id: 2,
-    name: 'Samsung Galaxy S23',
-    price: '$1099',
-    img: 'https://images.samsung.com/is/image/samsung/p6pim/levant/galaxy-s23-5g',
-  },
-  {
-    id: 3,
-    name: 'MacBook Air M2',
-    price: '$1299',
-    img: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/macbook-air-m2-2023',
-  },
-  {
-    id: 4,
-    name: 'Dell XPS 13',
-    price: '$1399',
-    img: 'https://i.dell.com/sites/csimages/Video_Imagery/all/xps-13-laptop.jpg',
-  },
-  {
-    id: 5,
-    name: 'Sony WH-1000XM5',
-    price: '$499',
-    img: 'https://m.media-amazon.com/images/I/51SKmu2G8wL._AC_SL1500_.jpg',
-  },
-  {
-    id: 6,
-    name: 'AirPods Pro 2',
-    price: '$249',
-    img: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MQD83',
-  },
-  {
-    id: 7,
-    name: 'Apple Watch Ultra',
-    price: '$799',
-    img: 'https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/MQEA3',
-  },
-  {
-    id: 8,
-    name: 'Samsung Watch 6',
-    price: '$399',
-    img: 'https://images.samsung.com/is/image/samsung/p6pim/levant/sm-r940nzka',
-  },
-  {
-    id: 9,
-    name: 'GoPro Hero 12',
-    price: '$499',
-    img: 'https://gopro.com/content/dam/gopro/en/products/cameras/hero-12-black/gallery/hero-12-black-front.png',
-  },
-  {
-    id: 10,
-    name: 'Canon EOS R10',
-    price: '$999',
-    img: 'https://m.media-amazon.com/images/I/81o9gqXIxmL._AC_SL1500_.jpg',
-  },
-  {
-    id: 11,
-    name: 'LG OLED TV 55"',
-    price: '$1299',
-    img: 'https://www.lg.com/us/images/tvs/md07504815/gallery/medium01.jpg',
-  },
-  {
-    id: 12,
-    name: 'Samsung QLED TV 65"',
-    price: '$1599',
-    img: 'https://images.samsung.com/is/image/samsung/p6pim/levant/qn65q60cauxzn',
-  },
-  {
-    id: 13,
-    name: 'PlayStation 5',
-    price: '$499',
-    img: 'https://m.media-amazon.com/images/I/51n5K0vWp-L._SL1500_.jpg',
-  },
-  {
-    id: 14,
-    name: 'Xbox Series X',
-    price: '$499',
-    img: 'https://m.media-amazon.com/images/I/71NBQ2a52CL._SL1500_.jpg',
-  },
-  {
-    id: 15,
-    name: 'Nintendo Switch OLED',
-    price: '$349',
-    img: 'https://m.media-amazon.com/images/I/71wNQ7QWurL._SL1500_.jpg',
-  },
-  {
-    id: 16,
-    name: 'Razer Blade 15',
-    price: '$1899',
-    img: 'https://assets.razerzone.com/eeimages/products/17518/razer-blade-15-2023-gallery-01.jpg',
-  },
-  {
-    id: 17,
-    name: 'Logitech MX Master 3S',
-    price: '$99',
-    img: 'https://resource.logitech.com/w_1200,h_630,c_limit,q_auto,f_auto,dpr_1.0/d_transparent.gif/content/dam/logitech/en/products/mice/mx-master-3s/gallery/mx-master-3s-top.png',
-  },
-  {
-    id: 18,
-    name: 'Mechanical Keyboard',
-    price: '$149',
-    img: 'https://m.media-amazon.com/images/I/71lMT5d6yqL._AC_SL1500_.jpg',
-  },
-  {
-    id: 19,
-    name: 'Anker Power Bank',
-    price: '$59',
-    img: 'https://m.media-amazon.com/images/I/61Qqz4L3jRL._AC_SL1500_.jpg',
-  },
-  {
-    id: 20,
-    name: 'JBL Bluetooth Speaker',
-    price: '$129',
-    img: 'https://m.media-amazon.com/images/I/71hGlt2ErhL._AC_SL1500_.jpg',
-  },
+const sorters = {
+  popular: (a, b) => b.reviews - a.reviews,
+  newest: (a, b) => b.id - a.id,
+  'price-asc': (a, b) => a.price - b.price,
+  'price-desc': (a, b) => b.price - a.price,
+  rating: (a, b) => b.rating - a.rating,
+};
+
+const priceRanges = [
+  { key: 'all', label: 'Any price', test: () => true },
+  { key: 'u15', label: 'Under ৳15,000', test: p => p.price < 15000 },
+  { key: '15-50', label: '৳15,000 – ৳50,000', test: p => p.price >= 15000 && p.price <= 50000 },
+  { key: '50-150', label: '৳50,000 – ৳1,50,000', test: p => p.price > 50000 && p.price <= 150000 },
+  { key: 'o150', label: 'Over ৳1,50,000', test: p => p.price > 150000 },
 ];
 
-function Product() {
-  return (
-    <div className="product-page">
-      <h1>Our Products</h1>
-      <p>Explore the latest electronics handpicked just for you.</p>
+const allBrands = [...new Set(products.map(p => p.brand))].sort();
 
-      <div className="product-grid">
-        {products.map(item => (
-          <div className="product-card" key={item.id}>
-            <img src={item.img} alt={item.name} />
-            <h3>{item.name}</h3>
-            <p className="price">{item.price}</p>
-            <button className="buy-btn">Buy Now</button>
+export default function Product() {
+  const [params, setParams] = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const q = params.get('q') || '';
+  const category = params.get('category') || 'all';
+  const sort = params.get('sort') || 'popular';
+  const price = params.get('price') || 'all';
+  const brandSel = params.getAll('brand');
+  const onSale = params.get('sale') === '1';
+
+  const set = (key, value) => {
+    const next = new URLSearchParams(params);
+    if (!value || value === 'all') next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
+  };
+
+  const toggleBrand = b => {
+    const next = new URLSearchParams(params);
+    const cur = next.getAll('brand');
+    next.delete('brand');
+    (cur.includes(b) ? cur.filter(x => x !== b) : [...cur, b]).forEach(x => next.append('brand', x));
+    setParams(next, { replace: true });
+  };
+
+  const list = useMemo(() => {
+    const range = priceRanges.find(r => r.key === price) || priceRanges[0];
+    const term = q.toLowerCase();
+    return products
+      .filter(p => category === 'all' || p.category === category)
+      .filter(p => !term || `${p.name} ${p.brand} ${p.category}`.toLowerCase().includes(term))
+      .filter(range.test)
+      .filter(p => !brandSel.length || brandSel.includes(p.brand))
+      .filter(p => !onSale || p.oldPrice)
+      .sort(sorters[sort] || sorters.popular);
+  }, [q, category, sort, price, brandSel, onSale]);
+
+  const cat = getCategory(category);
+  const title = q ? `Results for "${q}"` : cat ? cat.name : 'All Products';
+
+  return (
+    <>
+      <PageHeader
+        title={title}
+        subtitle="Genuine products, official warranty and fast delivery across Bangladesh."
+        crumbs={[{ label: 'Shop', to: cat || q ? '/products' : undefined }, ...(cat ? [{ label: cat.name }] : [])]}
+      />
+      <section className="section section-tight">
+        <div className="container shop-layout">
+          <div className={`drawer-backdrop ${filtersOpen ? 'open' : ''} only-mobile`} onClick={() => setFiltersOpen(false)} />
+          <aside className={`filters ${filtersOpen ? 'open' : ''}`}>
+            <div className="filters-head">
+              <h3><i className="fa-solid fa-sliders" /> Filters</h3>
+              <button className="icon-btn only-mobile" onClick={() => setFiltersOpen(false)} aria-label="Close filters">
+                <i className="fa-solid fa-xmark" />
+              </button>
+            </div>
+
+            <div className="filter-group">
+              <h4>Category</h4>
+              <label className="radio">
+                <input type="radio" checked={category === 'all'} onChange={() => set('category', 'all')} /> All categories
+              </label>
+              {categories.map(c => (
+                <label className="radio" key={c.slug}>
+                  <input type="radio" checked={category === c.slug} onChange={() => set('category', c.slug)} />
+                  {c.name}
+                  <small>{products.filter(p => p.category === c.slug).length}</small>
+                </label>
+              ))}
+            </div>
+
+            <div className="filter-group">
+              <h4>Price</h4>
+              {priceRanges.map(r => (
+                <label className="radio" key={r.key}>
+                  <input type="radio" checked={price === r.key} onChange={() => set('price', r.key)} /> {r.label}
+                </label>
+              ))}
+            </div>
+
+            <div className="filter-group">
+              <h4>Brand</h4>
+              <div className="brand-chips">
+                {allBrands.map(b => (
+                  <button key={b} className={`chip ${brandSel.includes(b) ? 'active' : ''}`} onClick={() => toggleBrand(b)}>{b}</button>
+                ))}
+              </div>
+            </div>
+
+            <div className="filter-group">
+              <label className="switch">
+                <input type="checkbox" checked={onSale} onChange={e => set('sale', e.target.checked ? '1' : '')} />
+                <span /> On sale only
+              </label>
+            </div>
+
+            <button className="btn btn-outline btn-block" onClick={() => setParams({}, { replace: true })}>Clear all filters</button>
+          </aside>
+
+          <div className="shop-main">
+            <div className="shop-toolbar">
+              <button className="btn btn-outline btn-sm only-mobile" onClick={() => setFiltersOpen(true)}>
+                <i className="fa-solid fa-sliders" /> Filters
+              </button>
+              <p><strong>{list.length}</strong> products found</p>
+              <div className="toolbar-right">
+                <form
+                  className="inline-search"
+                  onSubmit={e => {
+                    e.preventDefault();
+                    set('q', e.target.elements.q.value.trim());
+                  }}
+                >
+                  <i className="fa-solid fa-magnifying-glass" />
+                  <input name="q" key={q} defaultValue={q} placeholder="Search..." />
+                </form>
+                <select value={sort} onChange={e => set('sort', e.target.value)} aria-label="Sort products">
+                  <option value="popular">Most popular</option>
+                  <option value="newest">Newest</option>
+                  <option value="rating">Top rated</option>
+                  <option value="price-asc">Price: low to high</option>
+                  <option value="price-desc">Price: high to low</option>
+                </select>
+              </div>
+            </div>
+
+            {list.length ? (
+              <div className="product-grid grid-3">
+                {list.map(p => <ProductCard key={p.id} product={p} />)}
+              </div>
+            ) : (
+              <div className="empty-state">
+                <i className="fa-solid fa-magnifying-glass" />
+                <h3>No products match your filters</h3>
+                <p>Try a different search term or clear some filters.</p>
+                <button className="btn btn-primary" onClick={() => setParams({}, { replace: true })}>Reset filters</button>
+              </div>
+            )}
           </div>
-        ))}
-      </div>
-    </div>
+        </div>
+      </section>
+    </>
   );
 }
-
-export default Product;
