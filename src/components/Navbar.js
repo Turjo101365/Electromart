@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import Logo from '../img/LOGO.png';
+import Logo from '../img/logo-icon.png';
 import { useShop } from '../context/ShopContext';
 import { useLang } from '../i18n/LanguageContext';
 
@@ -66,8 +66,8 @@ export default function Navbar() {
               <i className="fa-solid fa-bars-staggered" />
             </button>
             <Link to="/" className="brand">
-              <img src={Logo} alt="ElectroMart700" />
-              <span>ElectroMart<b>700</b></span>
+              <img src={Logo} alt="ElectroMart" />
+              <span>Electro<b>Mart</b></span>
             </Link>
           </div>
 
@@ -143,8 +143,8 @@ export default function Navbar() {
       <aside className={`drawer ${menuOpen ? 'open' : ''}`}>
         <div className="drawer-head">
           <Link to="/" className="brand">
-            <img src={Logo} alt="ElectroMart700" />
-            <span>ElectroMart<b>700</b></span>
+            <img src={Logo} alt="ElectroMart" />
+            <span>Electro<b>Mart</b></span>
           </Link>
           <button className="icon-btn" aria-label="Close menu" onClick={() => setMenuOpen(false)}>
             <i className="fa-solid fa-xmark" />

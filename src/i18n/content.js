@@ -110,7 +110,7 @@ export const policies = {
     en: {
       title: 'Terms & Conditions',
       sections: [
-        ['Acceptance of terms', 'By using ElectroMart700 you agree to these terms. Please read them before placing an order.'],
+        ['Acceptance of terms', 'By using ElectroMart you agree to these terms. Please read them before placing an order.'],
         ['Products & pricing', 'We try to show accurate information and prices. If there is a pricing error, we will contact you before processing your order.'],
         ['Orders', 'An order is confirmed once you receive our confirmation. We may cancel orders in cases of suspected fraud or stock unavailability, with a full refund.'],
         ['Warranty', "Products carry the manufacturer's official warranty. It does not cover physical or liquid damage or unauthorised repairs."],
@@ -120,7 +120,7 @@ export const policies = {
     bn: {
       title: 'শর্তাবলী',
       sections: [
-        ['শর্ত গ্রহণ', 'ইলেক্ট্রোমার্ট৭০০ ব্যবহারের মাধ্যমে আপনি এই শর্তাবলীতে সম্মত হচ্ছেন। অর্ডার করার আগে অনুগ্রহ করে পড়ে নিন।'],
+        ['শর্ত গ্রহণ', 'ইলেক্ট্রোমার্ট ব্যবহারের মাধ্যমে আপনি এই শর্তাবলীতে সম্মত হচ্ছেন। অর্ডার করার আগে অনুগ্রহ করে পড়ে নিন।'],
         ['পণ্য ও দাম', 'আমরা সঠিক তথ্য ও দাম দেখানোর চেষ্টা করি। দামে কোনো ভুল থাকলে অর্ডার প্রসেস করার আগে আপনার সাথে যোগাযোগ করব।'],
         ['অর্ডার', 'আমাদের কনফার্মেশন পাওয়ার পর অর্ডার নিশ্চিত হয়। প্রতারণার সন্দেহ বা স্টক না থাকলে পূর্ণ রিফান্ডসহ অর্ডার বাতিল করা হতে পারে।'],
         ['ওয়ারেন্টি', 'পণ্যে প্রস্তুতকারকের অফিসিয়াল ওয়ারেন্টি থাকে। শারীরিক বা পানিতে ক্ষতি এবং অননুমোদিত মেরামত এর আওতায় নয়।'],

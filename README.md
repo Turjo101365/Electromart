@@ -1,4 +1,4 @@
-# ElectroMart700
+# ElectroMart
 
 Online electronics store for Bangladesh — React frontend, Express + PostgreSQL backend, Bangla / English.
 

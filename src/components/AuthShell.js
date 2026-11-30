@@ -1,5 +1,5 @@
 import React from 'react';
-import Logo from '../img/LOGO.png';
+import Logo from '../img/logo-icon.png';
 import { useLang } from '../i18n/LanguageContext';
 
 export default function AuthShell({ title, subtitle, children }) {
@@ -9,7 +9,7 @@ export default function AuthShell({ title, subtitle, children }) {
       <div className="container">
         <div className="auth-card">
           <div className="auth-side">
-            <img src={Logo} alt="ElectroMart700" className="auth-logo" />
+            <img src={Logo} alt="ElectroMart" className="auth-logo" />
             <h2>{t('auth.sideTitle')}</h2>
             <ul>
               {[1, 2, 3, 4].map(i => (
