@@ -1,51 +1,44 @@
 import React, { useState } from 'react';
-import '../styles/ForgotPasswordPage.css';
+import { Link } from 'react-router-dom';
+import AuthShell from '../components/AuthShell';
 
-import logo from '../img/LOGO.png';
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
 
-  const handleReset = e => {
-    e.preventDefault();
-    console.log('Reset link sent to:', email);
-    alert('If this email is registered, a reset link has been sent.');
-    //Connect to backend to send reset email
-  };
-  //this is comment..........................
   return (
-    <div className="forgot-container">
-      <div className="forgot-box">
-        {/* Logo*/}
-        <div className="logo">
-          <img src={logo} alt="App Logo" className="logo-img" />
-          <h1 className="logo-text">ElectroMart700</h1>
+    <AuthShell
+      title={sent ? 'Check your inbox' : 'Forgot password?'}
+      subtitle={sent ? undefined : "Enter your email and we'll send you a link to reset your password."}
+    >
+      {sent ? (
+        <div className="stack">
+          <div className="notice success">
+            <i className="fa-regular fa-envelope-open" />
+            <span>We've sent a password reset link to <strong>{email}</strong>. It expires in 30 minutes.</span>
+          </div>
+          <button className="btn btn-outline btn-block" onClick={() => setSent(false)}>Use a different email</button>
+          <Link to="/login" className="btn btn-primary btn-block">Back to Sign In</Link>
         </div>
-
-        {/* Title */}
-        <h2 className="title">Forgot Password</h2>
-        <p className="subtitle">
-          Enter your email address and we’ll send you an OTP.
-        </p>
-
-        {/* Form */}
-        <form onSubmit={handleReset}>
-          <label>Email address</label>
-          <input
-            type="email"
-            placeholder="Email address"
-            value={email}
-            onChange={e => setEmail(e.target.value)}
-            required
-          />
-
-          <button type="submit">Send OTP</button>
+      ) : (
+        <form
+          className="stack"
+          onSubmit={e => {
+            e.preventDefault();
+            setSent(true);
+          }}
+        >
+          <label>
+            Email address
+            <div className="input-icon">
+              <i className="fa-regular fa-envelope" />
+              <input type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required />
+            </div>
+          </label>
+          <button type="submit" className="btn btn-primary btn-lg btn-block">Send Reset Link</button>
+          <Link to="/login" className="link center"><i className="fa-solid fa-arrow-left" /> Back to sign in</Link>
         </form>
-
-        {/* Back to login */}
-        <p className="back-text">
-          Remember your password? <a href="/">Sign in</a>
-        </p>
-      </div>
-    </div>
+      )}
+    </AuthShell>
   );
 }
