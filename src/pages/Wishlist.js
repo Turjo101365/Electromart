@@ -3,22 +3,23 @@ import { Link } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
 import ProductCard from '../components/ProductCard';
 import { useShop } from '../context/ShopContext';
-import { getProduct } from '../data/products';
+import { useLang } from '../i18n/LanguageContext';
 
 export default function Wishlist() {
-  const { wishlist, addToCart } = useShop();
+  const { wishlist, addToCart, getProduct } = useShop();
+  const { t } = useLang();
   const items = wishlist.map(getProduct).filter(Boolean);
 
   return (
     <>
-      <PageHeader title="My Wishlist" subtitle={items.length ? `${items.length} saved item${items.length > 1 ? 's' : ''}` : undefined} />
-      <section className="section section-tight">
+      <PageHeader title={t('wish.title')} subtitle={items.length ? t('wish.saved', { n: items.length }) : undefined} />
+      <section className="band band-cream">
         <div className="container">
           {items.length ? (
             <>
               <div className="wish-toolbar">
                 <button className="btn btn-primary" onClick={() => items.forEach(p => addToCart(p))}>
-                  <i className="fa-solid fa-cart-plus" /> Add all to cart
+                  <i className="fa-solid fa-basket-shopping" /> {t('wish.addAll')}
                 </button>
               </div>
               <div className="product-grid">
@@ -28,9 +29,9 @@ export default function Wishlist() {
           ) : (
             <div className="empty-state">
               <i className="fa-regular fa-heart" />
-              <h3>Your wishlist is empty</h3>
-              <p>Tap the heart on any product to save it for later.</p>
-              <Link to="/products" className="btn btn-primary">Discover Products</Link>
+              <h3>{t('wish.empty')}</h3>
+              <p>{t('wish.emptySub')}</p>
+              <Link to="/products" className="btn btn-primary">{t('wish.discover')}</Link>
             </div>
           )}
         </div>

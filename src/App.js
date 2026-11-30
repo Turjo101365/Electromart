@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ShopProvider } from './context/ShopContext';
+import { LanguageProvider } from './i18n/LanguageContext';
 import Layout from './components/Layout';
 
 import HomePage from './pages/HomePage';
@@ -24,43 +25,45 @@ import NotFound from './pages/NotFound';
 
 function App() {
   return (
-    <ShopProvider>
-      <Router>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route path="/" element={<HomePage />} />
+    <LanguageProvider>
+      <ShopProvider>
+        <Router>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route path="/" element={<HomePage />} />
 
-            {/* Shop */}
-            <Route path="/products" element={<Product />} />
-            <Route path="/product/:id" element={<ProductDetails />} />
-            <Route path="/categories" element={<Category />} />
-            <Route path="/category" element={<Navigate to="/categories" replace />} />
-            <Route path="/deals" element={<Deals />} />
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/order-success/:id" element={<OrderSuccess />} />
-            <Route path="/wishlist" element={<Wishlist />} />
-            <Route path="/track-order" element={<TrackOrder />} />
+              {/* Shop */}
+              <Route path="/products" element={<Product />} />
+              <Route path="/product/:id" element={<ProductDetails />} />
+              <Route path="/categories" element={<Category />} />
+              <Route path="/category" element={<Navigate to="/categories" replace />} />
+              <Route path="/deals" element={<Deals />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/checkout" element={<Checkout />} />
+              <Route path="/order-success/:id" element={<OrderSuccess />} />
+              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/track-order" element={<TrackOrder />} />
 
-            {/* Account */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/profile" element={<UserProfilePage />} />
+              {/* Account */}
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/profile" element={<UserProfilePage />} />
 
-            {/* Company & help */}
-            <Route path="/about" element={<AboutUs />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/faq" element={<FAQ />} />
-            <Route path="/privacy" element={<Policy type="privacy" />} />
-            <Route path="/terms" element={<Policy type="terms" />} />
-            <Route path="/shipping-returns" element={<Policy type="shipping" />} />
+              {/* Company & help */}
+              <Route path="/about" element={<AboutUs />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/faq" element={<FAQ />} />
+              <Route path="/privacy" element={<Policy type="privacy" />} />
+              <Route path="/terms" element={<Policy type="terms" />} />
+              <Route path="/shipping-returns" element={<Policy type="shipping" />} />
 
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </Router>
-    </ShopProvider>
+              <Route path="*" element={<NotFound />} />
+            </Route>
+          </Routes>
+        </Router>
+      </ShopProvider>
+    </LanguageProvider>
   );
 }
 

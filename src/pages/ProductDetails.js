@@ -1,23 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
-import ProductCard from '../components/ProductCard';
+import ProductCarousel from '../components/ProductCarousel';
 import Rating from '../components/Rating';
+import SectionHead from '../components/SectionHead';
 import { useShop } from '../context/ShopContext';
-import { discountPercent, formatPrice, getCategory, getProduct, products } from '../data/products';
+import { sampleReviews } from '../i18n/content';
+import { useLang } from '../i18n/LanguageContext';
+import { discountPercent } from '../data/products';
 import NotFound from './NotFound';
-
-const sampleReviews = [
-  { name: 'Sadia R.', rating: 5, date: '2 weeks ago', text: 'Exactly as described. Delivered in a sealed box with the official warranty card. Very happy!' },
-  { name: 'Imran K.', rating: 5, date: '1 month ago', text: 'Great price compared to other shops and super fast delivery inside Dhaka.' },
-  { name: 'Mahmud H.', rating: 4, date: '1 month ago', text: 'Excellent product. Packaging could be a bit better, but customer support was very helpful.' },
-];
 
 export default function ProductDetails() {
   const { id } = useParams();
+  const { products, getProduct, getCategory, addToCart, toggleWishlist, isWished, rules } = useShop();
+  const { t, pick, num, formatPrice, lang } = useLang();
   const product = getProduct(id);
   const navigate = useNavigate();
-  const { addToCart, toggleWishlist, isWished } = useShop();
   const [active, setActive] = useState(0);
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState('description');
@@ -31,28 +29,29 @@ export default function ProductDetails() {
   if (!product) return <NotFound />;
 
   const cat = getCategory(product.category);
+  const catName = pick(cat?.name) || '';
   const off = discountPercent(product);
-  const related = products.filter(p => p.category === product.category && p.id !== product.id).slice(0, 4);
+  const related = products.filter(p => p.category === product.category && p.id !== product.id);
   const wished = isWished(product.id);
 
   return (
     <>
       <PageHeader
         title={product.name}
-        crumbs={[{ label: 'Shop', to: '/products' }, { label: cat.name, to: `/products?category=${cat.slug}` }, { label: product.name }]}
+        crumbs={[{ label: t('nav.shop'), to: '/products' }, { label: catName, to: `/products?category=${product.category}` }, { label: product.name }]}
       />
-      <section className="section section-tight">
+      <section className="band band-cream">
         <div className="container pd-grid">
           <div className="pd-gallery">
             <div className="pd-main-img">
-              {off > 0 && <span className="tag tag-off">-{off}%</span>}
+              {off > 0 && <span className="tag tag-off">-{num(off)}%</span>}
               <img src={product.images[active]} alt={product.name} />
             </div>
             {product.images.length > 1 && (
               <div className="pd-thumbs">
                 {product.images.map((src, i) => (
                   <button key={src} className={i === active ? 'active' : ''} onClick={() => setActive(i)}>
-                    <img src={src} alt={`${product.name} view ${i + 1}`} />
+                    <img src={src} alt={`${product.name} ${i + 1}`} />
                   </button>
                 ))}
               </div>
@@ -65,7 +64,7 @@ export default function ProductDetails() {
             <div className="pd-meta">
               <Rating value={product.rating} count={product.reviews} />
               <span className={`stock ${product.stock < 8 ? 'low' : ''}`}>
-                <i className="fa-solid fa-circle" /> {product.stock < 8 ? `Only ${product.stock} left` : 'In stock'}
+                <i className="fa-solid fa-circle" /> {product.stock < 8 ? t('common.onlyLeft', { n: product.stock }) : t('common.inStock')}
               </span>
             </div>
             <div className="pd-price">
@@ -73,11 +72,11 @@ export default function ProductDetails() {
               {product.oldPrice && (
                 <>
                   <s>{formatPrice(product.oldPrice)}</s>
-                  <span className="save">Save {formatPrice(product.oldPrice - product.price)}</span>
+                  <span className="save">{t('common.save', { amount: formatPrice(product.oldPrice - product.price) })}</span>
                 </>
               )}
             </div>
-            <p className="pd-desc">{product.description}</p>
+            <p className="pd-desc">{pick(product.description)}</p>
 
             <ul className="pd-highlights">
               {Object.entries(product.specs).slice(0, 4).map(([k, v]) => (
@@ -87,32 +86,33 @@ export default function ProductDetails() {
 
             <div className="pd-actions">
               <div className="qty">
-                <button onClick={() => setQty(q => Math.max(1, q - 1))} aria-label="Decrease">−</button>
-                <span>{qty}</span>
-                <button onClick={() => setQty(q => Math.min(product.stock, q + 1))} aria-label="Increase">+</button>
+                <button onClick={() => setQty(q => Math.max(1, q - 1))} aria-label="-">−</button>
+                <span>{num(qty)}</span>
+                <button onClick={() => setQty(q => Math.min(product.stock, q + 1))} aria-label="+">+</button>
               </div>
-              <button className="btn btn-primary btn-lg" onClick={() => addToCart(product, qty)}>
-                <i className="fa-solid fa-cart-plus" /> Add to Cart
+              <button className="btn btn-primary btn-lg" onClick={() => addToCart(product, qty)} disabled={product.stock < 1}>
+                <i className="fa-solid fa-basket-shopping" /> {t('common.addToCart')}
               </button>
               <button
-                className="btn btn-dark btn-lg"
+                className="btn btn-gold btn-lg"
+                disabled={product.stock < 1}
                 onClick={() => {
                   addToCart(product, qty);
                   navigate('/checkout');
                 }}
               >
-                Buy Now
+                {t('common.buyNow')}
               </button>
-              <button className={`icon-btn outline ${wished ? 'wished' : ''}`} onClick={() => toggleWishlist(product)} aria-label="Wishlist">
+              <button className={`icon-btn outline ${wished ? 'wished' : ''}`} onClick={() => toggleWishlist(product)} aria-label={t('nav.wishlist')}>
                 <i className={`fa-${wished ? 'solid' : 'regular'} fa-heart`} />
               </button>
             </div>
 
             <div className="pd-assurance">
-              <div><i className="fa-solid fa-truck-fast" /> Free delivery over ৳5,000</div>
-              <div><i className="fa-solid fa-shield-halved" /> 1 year official warranty</div>
-              <div><i className="fa-solid fa-rotate-left" /> 7-day easy returns</div>
-              <div><i className="fa-solid fa-credit-card" /> EMI from {formatPrice(Math.round(product.price / 12))}/mo</div>
+              <div><i className="fa-solid fa-truck-fast" /> {t('pd.freeDelivery', { amount: formatPrice(rules.freeOver) })}</div>
+              <div><i className="fa-solid fa-shield-halved" /> {t('pd.warranty')}</div>
+              <div><i className="fa-solid fa-rotate-left" /> {t('pd.returns')}</div>
+              <div><i className="fa-solid fa-credit-card" /> {t('pd.emi', { amount: formatPrice(Math.round(product.price / 12)) })}</div>
             </div>
           </div>
         </div>
@@ -120,55 +120,52 @@ export default function ProductDetails() {
         <div className="container">
           <div className="pd-tabs">
             <div className="tabs">
-              {['description', 'specifications', 'reviews'].map(t => (
-                <button key={t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
-                  {t.charAt(0).toUpperCase() + t.slice(1)}
-                  {t === 'reviews' && ` (${product.reviews})`}
+              {['description', 'specifications', 'reviews'].map(k => (
+                <button key={k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>
+                  {t(`pd.${k}`)}
+                  {k === 'reviews' && ` (${num(product.reviews)})`}
                 </button>
               ))}
             </div>
             <div className="pd-tab-body">
               {tab === 'description' && (
                 <div className="prose">
-                  <p>{product.description}</p>
-                  <p>
-                    Every {product.brand} product sold by ElectroMart700 is sourced from authorised distributors and comes in its original sealed
-                    packaging. We inspect each order before dispatch and include the official warranty card, so you can buy with complete confidence.
-                  </p>
-                  <h4>What's in the box</h4>
+                  <p>{pick(product.description)}</p>
+                  <p>{t('pd.sealed', { brand: product.brand })}</p>
+                  <h4>{t('pd.inBox')}</h4>
                   <ul>
                     <li>{product.name}</li>
-                    <li>Quick start guide & warranty card</li>
-                    <li>Charging / connection cable (where applicable)</li>
+                    <li>{t('pd.box2')}</li>
+                    <li>{t('pd.box3')}</li>
                   </ul>
                 </div>
               )}
               {tab === 'specifications' && (
                 <table className="spec-table">
                   <tbody>
-                    <tr><th>Brand</th><td>{product.brand}</td></tr>
-                    <tr><th>Category</th><td>{cat.name}</td></tr>
+                    <tr><th>{t('pd.brand')}</th><td>{product.brand}</td></tr>
+                    <tr><th>{t('shop.category')}</th><td>{catName}</td></tr>
                     {Object.entries(product.specs).map(([k, v]) => (
                       <tr key={k}><th>{k}</th><td>{v}</td></tr>
                     ))}
-                    <tr><th>Warranty</th><td>1 year official</td></tr>
+                    <tr><th>{t('pd.warrantyRow')}</th><td>{t('pd.warrantyVal')}</td></tr>
                   </tbody>
                 </table>
               )}
               {tab === 'reviews' && (
                 <div className="reviews">
                   <div className="review-summary">
-                    <strong>{product.rating.toFixed(1)}</strong>
+                    <strong>{num(product.rating.toFixed(1))}</strong>
                     <Rating value={product.rating} />
-                    <span>Based on {product.reviews} reviews</span>
+                    <span>{t('pd.basedOn', { n: product.reviews })}</span>
                   </div>
                   <div className="review-list">
-                    {sampleReviews.map(r => (
+                    {sampleReviews[lang].map(r => (
                       <div className="review" key={r.name}>
                         <div className="review-head">
                           <span className="avatar">{r.name.charAt(0)}</span>
                           <div>
-                            <strong>{r.name}</strong> <small className="verified"><i className="fa-solid fa-circle-check" /> Verified buyer</small>
+                            <strong>{r.name}</strong> <small className="verified"><i className="fa-solid fa-circle-check" /> {t('pd.verified')}</small>
                             <Rating value={r.rating} />
                           </div>
                           <small className="muted">{r.date}</small>
@@ -185,18 +182,10 @@ export default function ProductDetails() {
       </section>
 
       {related.length > 0 && (
-        <section className="section section-alt">
+        <section className="band band-maroon">
           <div className="container">
-            <div className="section-head">
-              <div>
-                <span className="kicker">You may also like</span>
-                <h2>Related Products</h2>
-              </div>
-              <Link to={`/products?category=${cat.slug}`} className="link-arrow">More in {cat.name} <i className="fa-solid fa-arrow-right" /></Link>
-            </div>
-            <div className="product-grid">
-              {related.map(p => <ProductCard key={p.id} product={p} />)}
-            </div>
+            <SectionHead title={t('pd.related')} subtitle={t('pd.mayLike')} to={`/products?category=${product.category}`} />
+            <ProductCarousel products={related} />
           </div>
         </section>
       )}

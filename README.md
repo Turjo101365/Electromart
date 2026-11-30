@@ -1,70 +1,52 @@
-# Getting Started with Create React App
+# ElectroMart700
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Online electronics store for Bangladesh — React frontend, Express + PostgreSQL backend, Bangla / English.
 
-## Available Scripts
+## Structure
 
-In the project directory, you can run:
+| Path | What it is |
+| --- | --- |
+| `src/` | React app (Create React App). Pages in `src/pages`, shared UI in `src/components`. |
+| `src/i18n/` | Bangla & English text (`strings.js`, `content.js`) and the language switch. |
+| `src/data/catalog.json` | Product & category catalogue. **Edit this to change products** — the backend syncs it into the database on every start. |
+| `backend/` | REST API (`server.js`) and database setup (`db.js`). |
+| `render.yaml` | Render blueprint for the database, API and website. |
 
-### `npm start`
+## Run locally
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```bash
+# 1. API (needs a PostgreSQL database)
+cd backend && npm install
+DATABASE_URL=postgres://user:pass@localhost:5432/electromart npm start   # http://localhost:5000
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+# 2. Website
+npm install
+npm start                                                                 # http://localhost:3000
+```
 
-### `npm test`
+Tables are created and the catalogue is seeded automatically when the API starts.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Environment variables
 
-### `npm run build`
+| Where | Variable | Purpose |
+| --- | --- | --- |
+| API | `DATABASE_URL` | PostgreSQL connection string |
+| API | `JWT_SECRET` | Secret used to sign login tokens |
+| API | `ADMIN_KEY` | Key for updating order status (see below) |
+| API | `CORS_ORIGIN` | Optional, comma-separated allowed origins (default: all) |
+| Website | `REACT_APP_API_URL` | URL of the API, set at build time |
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## API
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- `GET /api/catalog` — categories, products and delivery charges
+- `POST /api/auth/signup`, `POST /api/auth/login`, `GET/PUT /api/auth/me`, `PUT /api/auth/password`
+- `POST /api/orders` — place an order (prices and stock are checked on the server)
+- `GET /api/orders/mine` — signed-in customer's orders
+- `GET /api/orders/track/:code` — public order tracking (no personal details)
+- `PATCH /api/orders/:code/status` — update status; send header `x-admin-key: <ADMIN_KEY>` and body `{"status": "Shipped"}`
+  (allowed: Processing, Confirmed, Shipped, Out for delivery, Delivered, Cancelled)
+- `POST /api/newsletter`, `POST /api/contact`
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Delivery charges
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Inside Dhaka ৳60, outside Dhaka ৳120, free over ৳5,000 — set in `src/data/catalog.json` → `shipping`.

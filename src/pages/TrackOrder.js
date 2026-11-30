@@ -1,31 +1,40 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
-import { useShop } from '../context/ShopContext';
-import { formatPrice } from '../data/products';
+import { api } from '../api';
+import { useLang } from '../i18n/LanguageContext';
 
 const steps = [
-  { label: 'Order placed', icon: 'fa-receipt' },
-  { label: 'Processing', icon: 'fa-gears' },
-  { label: 'Shipped', icon: 'fa-truck' },
-  { label: 'Out for delivery', icon: 'fa-motorcycle' },
-  { label: 'Delivered', icon: 'fa-house-circle-check' },
+  { key: 'placed', icon: 'fa-receipt' },
+  { key: 'Confirmed', icon: 'fa-clipboard-check' },
+  { key: 'Shipped', icon: 'fa-truck' },
+  { key: 'Out for delivery', icon: 'fa-motorcycle' },
+  { key: 'Delivered', icon: 'fa-house-circle-check' },
 ];
+const stepIndex = { Processing: 0, Confirmed: 1, Shipped: 2, 'Out for delivery': 3, Delivered: 4 };
 
 export default function TrackOrder() {
   const [params, setParams] = useSearchParams();
-  const { orders } = useShop();
+  const { t, num, formatPrice } = useLang();
   const [input, setInput] = useState(params.get('id') || '');
-  const id = (params.get('id') || '').replace('#', '').toUpperCase();
-  const order = id && orders.find(o => o.id === id);
+  const [state, setState] = useState({ loading: false, order: null, error: null });
+  const id = (params.get('id') || '').replace('#', '').trim().toUpperCase();
 
-  // Demo progress: orders advance one step for every hour since they were placed.
-  const progress = order ? Math.min(steps.length - 1, 1 + Math.floor((Date.now() - new Date(order.date)) / 3600000)) : 0;
+  useEffect(() => {
+    if (!id) return setState({ loading: false, order: null, error: null });
+    setState({ loading: true, order: null, error: null });
+    api(`/orders/track/${encodeURIComponent(id)}`)
+      .then(order => setState({ loading: false, order, error: null }))
+      .catch(e => setState({ loading: false, order: null, error: e.network ? 'network' : 'notfound' }));
+  }, [id]);
+
+  const { order } = state;
+  const progress = order ? stepIndex[order.status] ?? 0 : 0;
 
   return (
     <>
-      <PageHeader title="Track Your Order" subtitle="Enter your order ID to see real-time delivery status." />
-      <section className="section section-tight">
+      <PageHeader title={t('track.title')} subtitle={t('track.sub')} />
+      <section className="band band-cream">
         <div className="container narrow">
           <form
             className="card track-form"
@@ -36,16 +45,18 @@ export default function TrackOrder() {
           >
             <div className="input-icon">
               <i className="fa-solid fa-hashtag" />
-              <input placeholder="Order ID, e.g. EM123456" value={input} onChange={e => setInput(e.target.value)} />
+              <input placeholder={t('track.ph')} value={input} onChange={e => setInput(e.target.value)} />
             </div>
-            <button className="btn btn-primary" type="submit">Track</button>
+            <button className="btn btn-primary" type="submit">{t('track.btn')}</button>
           </form>
 
-          {id && !order && (
+          {state.loading && <p className="center muted">{t('common.loading')}</p>}
+
+          {state.error && (
             <div className="empty-state">
               <i className="fa-solid fa-box-open" />
-              <h3>We couldn't find order #{id}</h3>
-              <p>Please check the ID in your confirmation email, or <Link to="/contact" className="link">contact support</Link>.</p>
+              <h3>{state.error === 'network' ? t('common.serverDown') : t('track.notFound', { id })}</h3>
+              <p>{t('track.notFoundSub')} <Link to="/contact" className="link">{t('nav.contact')}</Link></p>
             </div>
           )}
 
@@ -53,23 +64,25 @@ export default function TrackOrder() {
             <div className="card">
               <div className="row-between">
                 <div>
-                  <h3>Order #{order.id}</h3>
-                  <p className="muted small">Placed on {new Date(order.date).toLocaleString('en-GB')}</p>
+                  <h3>#{order.id} <span className={`status s-${order.status.split(' ')[0].toLowerCase()}`}>{t(`status.${order.status}`)}</span></h3>
+                  <p className="muted small">{t('track.placed', { date: num(new Date(order.date).toLocaleString('en-GB')) })}</p>
                 </div>
                 <strong className="big-price">{formatPrice(order.total)}</strong>
               </div>
-              <ol className="timeline">
-                {steps.map((s, i) => (
-                  <li key={s.label} className={i <= progress ? 'done' : ''}>
-                    <span><i className={`fa-solid ${s.icon}`} /></span>
-                    <small>{s.label}</small>
-                  </li>
-                ))}
-              </ol>
+              {order.status !== 'Cancelled' && (
+                <ol className="timeline">
+                  {steps.map((s, i) => (
+                    <li key={s.key} className={i <= progress ? 'done' : ''}>
+                      <span><i className={`fa-solid ${s.icon}`} /></span>
+                      <small>{s.key === 'placed' ? t('step.placed') : t(`status.${s.key}`)}</small>
+                    </li>
+                  ))}
+                </ol>
+              )}
               <div className="mini-items">
                 {order.items.map(i => (
                   <div className="mini-item" key={i.id}>
-                    <div className="mini-thumb"><img src={i.image} alt={i.name} /><span>{i.qty}</span></div>
+                    <div className="mini-thumb"><img src={i.image} alt={i.name} /><span>{num(i.qty)}</span></div>
                     <span>{i.name}</span>
                     <strong>{formatPrice(i.price * i.qty)}</strong>
                   </div>
