@@ -1,129 +1,104 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
+import SectionHead from '../components/SectionHead';
+import { useLang } from '../i18n/LanguageContext';
 import { aboutImage } from '../data/products';
 
 const values = [
-  { icon: 'fa-certificate', title: '100% Genuine', text: 'Every product comes from authorised distributors with an official warranty — never grey-market.' },
-  { icon: 'fa-hand-holding-dollar', title: 'Fair Pricing', text: 'We compare prices daily so you always get the best value, plus EMI and seasonal deals.' },
-  { icon: 'fa-truck-fast', title: 'Fast Delivery', text: 'Same-day delivery in Dhaka and 2–3 day delivery to all 64 districts of Bangladesh.' },
-  { icon: 'fa-heart', title: 'Customer First', text: 'Real people offering honest advice before and after you buy. Your satisfaction is our metric.' },
+  { icon: 'fa-certificate', n: 1 },
+  { icon: 'fa-hand-holding-dollar', n: 2 },
+  { icon: 'fa-truck-fast', n: 3 },
+  { icon: 'fa-heart', n: 4 },
 ];
 
 const team = [
-  { name: 'Ayesha Siddiqua', role: 'Founder & CEO' },
-  { name: 'Mahir Chowdhury', role: 'Head of Technology' },
-  { name: 'Nabila Karim', role: 'Customer Experience Lead' },
-  { name: 'Sakib Hossain', role: 'Operations Manager' },
-];
-
-const milestones = [
-  { year: '2018', text: 'Started as a small gadget shop in Dhanmondi, Dhaka.' },
-  { year: '2020', text: 'Launched online store and nationwide delivery.' },
-  { year: '2022', text: 'Became official partner of 12 global brands.' },
-  { year: '2025', text: 'Crossed 50,000 happy customers across Bangladesh.' },
+  { name: { en: 'Ayesha Siddiqua', bn: 'আয়েশা সিদ্দিকা' }, role: { en: 'Founder & CEO', bn: 'প্রতিষ্ঠাতা ও সিইও' } },
+  { name: { en: 'Mahir Chowdhury', bn: 'মাহির চৌধুরী' }, role: { en: 'Head of Technology', bn: 'প্রযুক্তি প্রধান' } },
+  { name: { en: 'Nabila Karim', bn: 'নাবিলা করিম' }, role: { en: 'Customer Experience Lead', bn: 'কাস্টমার এক্সপেরিয়েন্স লিড' } },
+  { name: { en: 'Sakib Hossain', bn: 'সাকিব হোসেন' }, role: { en: 'Operations Manager', bn: 'অপারেশনস ম্যানেজার' } },
 ];
 
 export default function AboutUs() {
+  const { t, num, pick } = useLang();
   return (
     <>
-      <PageHeader title="About ElectroMart700" subtitle="Bringing the world's best technology closer to you since 2018." />
+      <PageHeader title={t('about.title')} subtitle={t('about.sub')} />
 
-      <section className="section">
+      <section className="band band-cream">
         <div className="container about-grid">
           <div className="about-img">
-            <img src={aboutImage} alt="The ElectroMart700 team at work" />
-            <div className="about-badge"><strong>7+</strong><span>Years of trust</span></div>
+            <img src={aboutImage} alt="ElectroMart700" />
+            <div className="about-badge"><strong>{num('7+')}</strong><span>{t('about.years')}</span></div>
           </div>
           <div>
-            <span className="kicker">Our story</span>
-            <h2>Built by tech lovers, for tech lovers</h2>
-            <p className="muted">
-              ElectroMart700 began with a simple idea: buying electronics in Bangladesh should be easy, honest and enjoyable. Too many people were
-              paying high prices for products with questionable origins and no real after-sales support.
-            </p>
-            <p className="muted">
-              Today we're one of the country's fastest-growing electronics retailers, offering thousands of genuine products from Apple, Samsung,
-              Sony, Dell and more — with transparent pricing, flexible payments and a support team that actually picks up the phone.
-            </p>
+            <span className="kicker">{t('about.story')}</span>
+            <h2>{t('about.storyTitle')}</h2>
+            <p>{t('about.p1')}</p>
+            <p>{t('about.p2')}</p>
             <div className="about-stats">
-              <div><strong>50K+</strong><span>Customers</span></div>
-              <div><strong>2,000+</strong><span>Products</span></div>
-              <div><strong>64</strong><span>Districts served</span></div>
+              <div><strong>{num('50K+')}</strong><span>{t('about.customers')}</span></div>
+              <div><strong>{num('2,000+')}</strong><span>{t('about.productsStat')}</span></div>
+              <div><strong>{num(64)}</strong><span>{t('about.districts')}</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="section section-alt">
+      <section className="band band-maroon">
         <div className="container">
-          <div className="section-head center">
-            <div>
-              <span className="kicker">What we stand for</span>
-              <h2>Our Values</h2>
-            </div>
-          </div>
+          <SectionHead title={t('about.values')} />
           <div className="value-grid">
             {values.map(v => (
-              <div className="value-card" key={v.title}>
+              <div className="value-card" key={v.n}>
                 <span className="value-icon"><i className={`fa-solid ${v.icon}`} /></span>
-                <h3>{v.title}</h3>
-                <p>{v.text}</p>
+                <h3>{t(`about.v${v.n}`)}</h3>
+                <p>{t(`about.v${v.n}t`)}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section">
+      <section className="band band-cream">
         <div className="container">
-          <div className="section-head center">
-            <div>
-              <span className="kicker">Our journey</span>
-              <h2>Milestones</h2>
-            </div>
-          </div>
+          <SectionHead title={t('about.journey')} />
           <div className="milestones">
-            {milestones.map(m => (
-              <div className="milestone" key={m.year}>
-                <strong>{m.year}</strong>
-                <p>{m.text}</p>
+            {['2018', '2020', '2022', '2025'].map((y, i) => (
+              <div className="milestone" key={y}>
+                <strong>{num(y)}</strong>
+                <p>{t(`about.m${i + 1}`)}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section section-alt">
+      <section className="band band-maroon">
         <div className="container">
-          <div className="section-head center">
-            <div>
-              <span className="kicker">The people</span>
-              <h2>Meet Our Team</h2>
-            </div>
-          </div>
+          <SectionHead title={t('about.team')} />
           <div className="team-grid">
-            {team.map(t => (
-              <div className="team-card" key={t.name}>
-                <span className="avatar xxl">{t.name.split(' ').map(w => w[0]).join('')}</span>
-                <h3>{t.name}</h3>
-                <p>{t.role}</p>
+            {team.map(m => (
+              <div className="team-card" key={m.name.en}>
+                <span className="avatar xxl">{m.name.en.split(' ').map(w => w[0]).join('')}</span>
+                <h3>{pick(m.name)}</h3>
+                <p>{pick(m.role)}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section">
+      <section className="band band-cream">
         <div className="container">
           <div className="cta-band">
             <div>
-              <h2>Ready to upgrade your tech?</h2>
-              <p>Explore thousands of genuine products with official warranty.</p>
+              <h2>{t('about.ctaTitle')}</h2>
+              <p>{t('about.ctaText')}</p>
             </div>
             <div className="cta-actions">
-              <Link to="/products" className="btn btn-primary btn-lg">Shop Now</Link>
-              <Link to="/contact" className="btn btn-ghost btn-lg">Contact Us</Link>
+              <Link to="/products" className="btn btn-gold btn-lg">{t('common.shopNow')}</Link>
+              <Link to="/contact" className="btn btn-ghost btn-lg">{t('nav.contact')}</Link>
             </div>
           </div>
         </div>

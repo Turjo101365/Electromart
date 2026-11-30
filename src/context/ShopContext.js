@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { getProduct } from '../data/products';
+import { api } from '../api';
+import { bundledCatalog } from '../data/products';
+import { useLang } from '../i18n/LanguageContext';
 
 const ShopContext = createContext(null);
 
@@ -14,32 +16,66 @@ const load = (key, fallback) => {
 
 const save = (key, value) => {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    if (value === null || value === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
   } catch {
     /* storage unavailable */
   }
 };
 
-export const FREE_SHIPPING_MIN = 5000;
-export const SHIPPING_FEE = 120;
-
 export function ShopProvider({ children }) {
+  const { t } = useLang();
+  const [catalog, setCatalog] = useState(bundledCatalog);
   const [cart, setCart] = useState(() => load('em_cart', []));
   const [wishlist, setWishlist] = useState(() => load('em_wishlist', []));
+  const [token, setToken] = useState(() => load('em_token', null));
   const [user, setUser] = useState(() => load('em_user', null));
-  const [orders, setOrders] = useState(() => load('em_orders', []));
+  const [orders, setOrders] = useState([]);
+  // Orders placed in this browser (guests included), kept so the success page can show them.
+  const [recentOrders, setRecentOrders] = useState(() => load('em_recent_orders', []));
   const [toasts, setToasts] = useState([]);
 
   useEffect(() => save('em_cart', cart), [cart]);
   useEffect(() => save('em_wishlist', wishlist), [wishlist]);
+  useEffect(() => save('em_token', token), [token]);
   useEffect(() => save('em_user', user), [user]);
-  useEffect(() => save('em_orders', orders), [orders]);
+  useEffect(() => save('em_recent_orders', recentOrders.slice(0, 10)), [recentOrders]);
 
   const notify = useCallback((message, type = 'success') => {
     const id = Date.now() + Math.random();
-    setToasts(t => [...t, { id, message, type }]);
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 2800);
+    setToasts(ts => [...ts, { id, message, type }]);
+    setTimeout(() => setToasts(ts => ts.filter(x => x.id !== id)), 3000);
   }, []);
+
+  // Live catalogue (prices, stock) from the API.
+  useEffect(() => {
+    api('/catalog')
+      .then(setCatalog)
+      .catch(() => {
+        /* keep the bundled catalogue */
+      });
+  }, []);
+
+  const loadOrders = useCallback(() => {
+    if (!token) return setOrders([]);
+    api('/orders/mine', { token })
+      .then(setOrders)
+      .catch(e => {
+        if (e.status === 401) {
+          setToken(null);
+          setUser(null);
+        }
+      });
+  }, [token]);
+
+  useEffect(() => {
+    loadOrders();
+    if (token) api('/auth/me', { token }).then(setUser).catch(() => {});
+  }, [token, loadOrders]);
+
+  const { products, categories, shipping: rules } = catalog;
+  const getProduct = useCallback(id => products.find(p => p.id === Number(id)), [products]);
+  const getCategory = useCallback(slug => categories.find(c => c.slug === slug), [categories]);
 
   const addToCart = useCallback(
     (product, qty = 1) => {
@@ -48,71 +84,73 @@ export function ShopProvider({ children }) {
         if (found) return c.map(i => (i.id === product.id ? { ...i, qty: Math.min(i.qty + qty, product.stock) } : i));
         return [...c, { id: product.id, qty }];
       });
-      notify(`${product.name} added to cart`);
+      notify(t('toast.added', { name: product.name }));
     },
-    [notify]
+    [notify, t]
   );
 
   const updateQty = (id, qty) =>
     setCart(c => (qty <= 0 ? c.filter(i => i.id !== id) : c.map(i => (i.id === id ? { ...i, qty } : i))));
-
   const removeFromCart = id => setCart(c => c.filter(i => i.id !== id));
-  const clearCart = () => setCart([]);
 
   const toggleWishlist = useCallback(
     product => {
       setWishlist(w => {
         if (w.includes(product.id)) {
-          notify(`Removed from wishlist`, 'info');
+          notify(t('toast.wishRemoved'), 'info');
           return w.filter(x => x !== product.id);
         }
-        notify(`${product.name} saved to wishlist`);
+        notify(t('toast.wishAdded', { name: product.name }));
         return [...w, product.id];
       });
     },
-    [notify]
+    [notify, t]
   );
 
   const cartItems = useMemo(
     () => cart.map(i => ({ ...getProduct(i.id), qty: i.qty })).filter(i => i.id),
-    [cart]
+    [cart, getProduct]
   );
   const cartCount = cartItems.reduce((s, i) => s + i.qty, 0);
   const subtotal = cartItems.reduce((s, i) => s + i.qty * i.price, 0);
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
+  const shippingFor = area =>
+    subtotal === 0 || subtotal >= rules.freeOver ? 0 : area === 'inside' ? rules.insideDhaka : rules.outsideDhaka;
 
-  const login = (email, name) => {
-    const u = { name: name || email.split('@')[0], email, phone: '', address: '', city: 'Dhaka', joined: new Date().toISOString() };
-    setUser(prev => (prev && prev.email === email ? prev : u));
+  const startSession = ({ token: tk, user: u }) => {
+    setToken(tk);
+    setUser(u);
   };
+  const login = async (email, password) => startSession(await api('/auth/login', { method: 'POST', body: { email, password } }));
+  const signup = async (name, email, password) =>
+    startSession(await api('/auth/signup', { method: 'POST', body: { name, email, password } }));
   const logout = () => {
+    setToken(null);
     setUser(null);
-    notify('You have been signed out', 'info');
+    notify(t('toast.signedOut'), 'info');
   };
-  const updateUser = data => setUser(u => ({ ...u, ...data }));
+  const updateUser = async data => setUser(await api('/auth/me', { method: 'PUT', body: data, token }));
+  const changePassword = (current, next) => api('/auth/password', { method: 'PUT', body: { current, next }, token });
 
-  const placeOrder = details => {
-    const order = {
-      id: 'EM' + Math.floor(100000 + Math.random() * 900000),
-      date: new Date().toISOString(),
-      items: cartItems.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, image: i.images[0] })),
-      subtotal,
-      shipping,
-      total: subtotal + shipping,
-      status: 'Processing',
-      ...details,
-    };
-    setOrders(o => [order, ...o]);
-    clearCart();
+  const placeOrder = async ({ customer, payment }) => {
+    const order = await api('/orders', {
+      method: 'POST',
+      token,
+      body: { items: cart, customer, payment },
+    });
+    setRecentOrders(o => [order, ...o]);
+    setCart([]);
+    loadOrders();
+    api('/catalog').then(setCatalog).catch(() => {});
     return order;
   };
 
   const value = {
-    cart, cartItems, cartCount, subtotal, shipping,
-    addToCart, updateQty, removeFromCart, clearCart,
+    products, categories, rules, getProduct, getCategory,
+    cartItems, cartCount, subtotal, shippingFor,
+    addToCart, updateQty, removeFromCart,
     wishlist, toggleWishlist, isWished: id => wishlist.includes(id),
-    user, login, logout, updateUser,
-    orders, placeOrder,
+    user, token, login, signup, logout, updateUser, changePassword,
+    orders, recentOrders, placeOrder,
     toasts, notify,
   };
 

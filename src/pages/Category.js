@@ -1,26 +1,25 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import PageHeader from '../components/PageHeader';
-import { categories, formatPrice, products } from '../data/products';
+import { useShop } from '../context/ShopContext';
+import { useLang } from '../i18n/LanguageContext';
 
 export default function Category() {
+  const { products, categories } = useShop();
+  const { t, pick, formatPrice } = useLang();
   return (
     <>
-      <PageHeader title="Shop by Category" subtitle="Find exactly what you need from our carefully curated collections." />
-      <section className="section section-tight">
+      <PageHeader title={t('cat.title')} subtitle={t('cat.sub')} />
+      <section className="band band-maroon">
         <div className="container category-list">
           {categories.map(c => {
             const items = products.filter(p => p.category === c.slug);
-            const from = Math.min(...items.map(p => p.price));
+            const from = items.length ? Math.min(...items.map(p => p.price)) : 0;
             return (
-              <Link key={c.slug} to={`/products?category=${c.slug}`} className="category-tile">
-                <img src={c.image} alt={c.name} loading="lazy" />
-                <div className="category-tile-overlay">
-                  <span className="cat-icon"><i className={`fa-solid ${c.icon}`} /></span>
-                  <h3>{c.name}</h3>
-                  <p>{items.length} products · from {formatPrice(from)}</p>
-                  <span className="link-arrow light">Shop now <i className="fa-solid fa-arrow-right" /></span>
-                </div>
+              <Link key={c.slug} to={`/products?category=${c.slug}`} className="cat-arch big">
+                <div className="arch-frame"><img src={c.image} alt={pick(c.name)} loading="lazy" /></div>
+                <strong><i className={`fa-solid ${c.icon}`} /> {pick(c.name)}</strong>
+                <small>{t('cat.from', { n: items.length, price: formatPrice(from) })}</small>
               </Link>
             );
           })}
