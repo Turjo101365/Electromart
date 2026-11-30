@@ -1,5 +1,5 @@
 import React from 'react';
-import Logo from '../img/logo-icon.png';
+import Logo from '../img/logo.svg';
 import { useLang } from '../i18n/LanguageContext';
 
 export default function AuthShell({ title, subtitle, children }) {

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import Logo from '../img/logo-icon.png';
+import Logo from '../img/logo.svg';
 import { api } from '../api';
 import { useShop } from '../context/ShopContext';
 import { useLang } from '../i18n/LanguageContext';

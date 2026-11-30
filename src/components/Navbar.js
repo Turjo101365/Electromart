@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import Logo from '../img/logo-icon.png';
+import Logo from '../img/logo.svg';
 import { useShop } from '../context/ShopContext';
 import { useLang } from '../i18n/LanguageContext';
 
