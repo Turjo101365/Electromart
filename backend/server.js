@@ -217,9 +217,32 @@ app.get('/api/orders/track/:code', wrap(async (req, res) => {
 app.patch('/api/orders/:code/status', wrap(async (req, res) => {
   if (!ADMIN_KEY || req.headers['x-admin-key'] !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
   if (!ORDER_STATUSES.includes(req.body?.status)) return res.status(400).json({ error: `Status must be one of ${ORDER_STATUSES.join(', ')}` });
-  const { rows } = await pool.query('UPDATE orders SET status=$2 WHERE code=$1 RETURNING *', [req.params.code, req.body.status]);
-  if (!rows[0]) return res.status(404).json({ error: 'Order not found' });
-  res.json(orderOut(rows[0]));
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows: found } = await client.query('SELECT * FROM orders WHERE code=$1 FOR UPDATE', [req.params.code]);
+    if (!found[0]) {
+      await client.query('ROLLBACK');
+      return res.status(404).json({ error: 'Order not found' });
+    }
+    const was = found[0].status;
+    const now = req.body.status;
+    // Cancelling returns the items to stock; un-cancelling takes them out again.
+    if ((was === 'Cancelled') !== (now === 'Cancelled')) {
+      const sign = now === 'Cancelled' ? 1 : -1;
+      for (const it of found[0].items) {
+        await client.query('UPDATE products SET stock = stock + $2 WHERE id=$1', [it.id, sign * it.qty]);
+      }
+    }
+    const { rows } = await client.query('UPDATE orders SET status=$2 WHERE code=$1 RETURNING *', [req.params.code, now]);
+    await client.query('COMMIT');
+    res.json(orderOut(rows[0]));
+  } catch (e) {
+    await client.query('ROLLBACK');
+    throw e;
+  } finally {
+    client.release();
+  }
 }));
 
 // Newsletter & contact
