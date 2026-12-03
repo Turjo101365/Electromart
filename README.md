@@ -19,7 +19,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="ElectroMart home page in English: &quot;Laptops built for every ambition&quot;">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
 
 ## In 30 seconds
 
@@ -46,6 +46,18 @@ flowchart LR
 | Shoppers | Categories, deals, product pages, cart, wishlist, checkout, sign-up / login, profile, order history and tracking |
 | Store owner | Edit `src/data/catalog.json` to change products; update order status with an admin key |
 | Everyone | Bangla ⇄ English, delivery charges by zone, free delivery over ৳5,000 |
+
+## Screenshots
+
+Every page, one picture each. Captured from the live site.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/home.webp" alt="Home"><br><sub><b>Home</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/products.webp" alt="All products"><br><sub><b>All products</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/categories.webp" alt="Categories"><br><sub><b>Categories</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/deals.webp" alt="Deals"><br><sub><b>Deals</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/product.webp" alt="Product page"><br><sub><b>Product page</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/cart.webp" alt="Cart"><br><sub><b>Cart</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/track-order.webp" alt="Track an order"><br><sub><b>Track an order</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/login.webp" alt="Login"><br><sub><b>Login</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/pages/faq.webp" alt="FAQ"><br><sub><b>FAQ</b></sub></td></tr>
+</table>
 
 ## Tech stack
 
