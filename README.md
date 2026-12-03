@@ -1,3 +1,93 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
+  <img alt="ElectroMart: Genuine electronics, delivered fast — in Bangla and English." src="docs/brand/banner-light.svg" width="100%">
+</picture>
+
+<p align="center"><b lang="bn">আসল ইলেকট্রনিক্স, দ্রুত ডেলিভারি</b><br><sub>"Genuine electronics, delivered fast"</sub></p>
+
+**An online electronics store for Bangladesh with a real order pipeline.** A React storefront in Bangla and English talks to an Express + PostgreSQL API that owns prices, stock and order status — so nothing important is trusted to the browser.
+
+![React: 19](https://img.shields.io/badge/React-19-1F1214?logo=react) ![Express: API](https://img.shields.io/badge/Express-API-1F1214?logo=express) ![PostgreSQL: database](https://img.shields.io/badge/PostgreSQL-database-1F1214?logo=postgresql) ![Render: blueprint](https://img.shields.io/badge/Render-blueprint-1F1214?logo=render)
+
+|  |  |
+| --- | --- |
+| **Live store** | <https://electromart700.onrender.com> |
+| **API health** | <https://electromart700-api.onrender.com/api/health> |
+| **Repository** | https://github.com/Turjo101365/electromart |
+
+<p align="center">
+  <img src="docs/screens/overview.webp" width="1200" alt="ElectroMart home page in English: &quot;Laptops built for every ambition&quot;">
+</p>
+
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+
+## In 30 seconds
+
+- **The problem.** Student storefronts usually trust the browser — prices, stock and orders can be tampered with and vanish on refresh.
+- **What we built.** A 19-route React store with cart, wishlist, checkout, accounts, order history and public order tracking.
+- **How it works.** The API re-checks prices and stock on every order, restores stock on cancellation, hashes passwords with bcrypt and issues JWTs.
+- **Where it stands.** Live on Render as database + API + static site: 8 categories, 24 products, delivery inside / outside Dhaka.
+
+## How it works
+
+```mermaid
+flowchart LR
+  C["Storefront<br/>React 19 · বাংলা / English"] --> A["Express API"]
+  A --> V["Server-side checks<br/>price · stock · status"]
+  V --> DB[("PostgreSQL")]
+  K["catalog.json"] -->|"synced on start"| DB
+  T["Track order by code"] --> A
+```
+
+## What's inside
+
+| For | What they get |
+| --- | --- |
+| Shoppers | Categories, deals, product pages, cart, wishlist, checkout, sign-up / login, profile, order history and tracking |
+| Store owner | Edit `src/data/catalog.json` to change products; update order status with an admin key |
+| Everyone | Bangla ⇄ English, delivery charges by zone, free delivery over ৳5,000 |
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, React Router 7 (Create React App) |
+| Backend | Node.js, Express, JWT, bcrypt, pg |
+| Database | PostgreSQL |
+| Hosting | Render blueprint: database + API + static site |
+
+## Quick start
+
+```bash
+cd backend && npm install
+DATABASE_URL=postgres://user:pass@localhost:5432/electromart npm start   # API on :5000
+npm install && npm start                                                 # store on :3000
+```
+
+## Limitations
+
+- No real payment gateway; orders are cash-on-delivery style.
+- Order status is updated with a shared admin key, not a full admin panel.
+
+## Team
+
+| Name | Role | GitHub |
+| --- | --- | --- |
+| Feroz Alam | Original author | [@feroz49](https://github.com/feroz49) |
+| Nazmus Jahan Roxy | Team member | — |
+| Tanmoy Chowdhury Turjo | Team member · redesign | [@Turjo101365](https://github.com/Turjo101365) |
+
+## Licence
+
+No licence file has been added yet; all rights reserved by the authors until one is.
+
+## Full technical documentation
+
+The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
+
+<details>
+<summary><b>Open the full documentation</b></summary>
+
 # ElectroMart
 
 Online electronics store for Bangladesh — React frontend, Express + PostgreSQL backend, Bangla / English.
@@ -50,3 +140,9 @@ Tables are created and the catalogue is seeded automatically when the API starts
 ## Delivery charges
 
 Inside Dhaka ৳60, outside Dhaka ৳120, free over ৳5,000 — set in `src/data/catalog.json` → `shipping`.
+
+</details>
+
+---
+
+<p align="center"><sub>Part of <a href="https://github.com/Turjo101365">Tanmoy Chowdhury Turjo</a>’s portfolio · <a href="https://turjo-portfolio.onrender.com">turjo-portfolio.onrender.com</a></sub></p>
