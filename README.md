@@ -1,5 +1,4 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.svg">
   <img alt="ElectroMart: Genuine electronics, delivered fast — in Bangla and English." src="docs/brand/banner-light.svg" width="100%">
 </picture>
 
@@ -45,7 +44,7 @@ flowchart LR
 | --- | --- |
 | Shoppers | Categories, deals, product pages, cart, wishlist, checkout, sign-up / login, profile, order history and tracking |
 | Store owner | Edit `src/data/catalog.json` to change products; update order status with an admin key |
-| Everyone | Bangla ⇄ English, light and dark themes, delivery charges by zone, free delivery over ৳5,000 |
+| Everyone | Bangla ⇄ English, light theme with an optional dark mode, delivery charges by zone, free delivery over ৳5,000 |
 
 ## Design
 
@@ -55,17 +54,12 @@ The storefront was redesigned in the design language of the team's [AgroOrbit](h
 - **Type.** Geist for text, Geist Mono for labels and prices, Noto Sans Bengali for Bangla.
 - **Header.** A glass sticky header with pill navigation, the EN / বাং switch, a theme toggle and a thin reading-progress line.
 - **Hero.** A dawn-lit backdrop with a rotating product showcase card instead of a full-bleed photo slider.
-- **Light and dark.** The theme follows the system setting on the first visit and is then remembered on the device.
-
-<table>
-<tr><td width="50%" valign="top"><img src="docs/screens/dark/home.webp" alt="Home page in the dark theme"><br><sub><b>Home · dark theme</b></sub></td><td width="50%" valign="top"><img src="docs/screens/dark/product.webp" alt="Product page in the dark theme"><br><sub><b>Product page · dark theme</b></sub></td></tr>
-<tr><td width="50%" valign="top"><img src="docs/screens/dark/deals.webp" alt="Deals page in the dark theme"><br><sub><b>Deals · dark theme</b></sub></td><td width="50%" valign="top"><img src="docs/screens/dark/about.webp" alt="About page in the dark theme"><br><sub><b>About · dark theme</b></sub></td></tr>
-</table>
+- **Light first.** The store always opens in the light theme; a toggle in the header switches to dark for the current visit.
 
 <p align="center">
-  <img src="docs/screens/phone/light.webp" width="250" alt="Home page on a phone, light theme">
-  <img src="docs/screens/phone/dark.webp" width="250" alt="Home page on a phone, dark theme">
-  <img src="docs/screens/phone/dark-products.webp" width="250" alt="Product list on a phone, dark theme">
+  <img src="docs/screens/phone/light.webp" width="250" alt="Home page on a phone">
+  <img src="docs/screens/phone/products.webp" width="250" alt="Product list on a phone">
+  <img src="docs/screens/phone/product.webp" width="250" alt="Product page on a phone">
 </p>
 
 ## Screenshots
@@ -84,7 +78,7 @@ Every page, one picture each, in the light theme. Captured from the live site.
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 19, React Router 7 (Create React App), Geist type, light / dark themes |
+| Frontend | React 19, React Router 7 (Create React App), Geist type, light theme with optional dark mode |
 | Backend | Node.js, Express, JWT, bcrypt, pg |
 | Database | PostgreSQL |
 | Hosting | Render blueprint: database + API + static site |
