@@ -1,12 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../i18n/LanguageContext';
+import Dawn from './Dawn';
 
 export default function PageHeader({ title, subtitle, crumbs = [] }) {
   const { t } = useLang();
   const trail = crumbs.length ? crumbs : [{ label: title }];
   return (
     <section className="page-header">
+      <Dawn />
       <div className="container">
         <nav className="breadcrumb">
           <Link to="/">{t('common.home')}</Link>
