@@ -34,6 +34,29 @@ export default function Navbar() {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
 
+  // Light / dark theme, remembered on this device.
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('em_theme', theme); } catch { /* storage blocked */ }
+  }, [theme]);
+
+  // Header lifts once the page scrolls, and a thin bar shows how far down the page you are.
+  const bar = useRef(null);
+  useEffect(() => {
+    const update = () => {
+      const el = bar.current;
+      if (!el) return;
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      el.style.setProperty('--read', String(room > 0 ? Math.min(1, window.scrollY / room) : 0));
+      el.classList.toggle('raised', window.scrollY > 40);
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, [location.pathname]);
+
   const onSearch = e => {
     e.preventDefault();
     navigate(`/products${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`);
@@ -41,8 +64,8 @@ export default function Navbar() {
 
   const LangSwitch = ({ className = '' }) => (
     <button className={`lang-switch ${className}`} onClick={toggle} aria-label="Switch language">
-      <span className={lang === 'bn' ? 'on' : ''}>বাং</span>
-      <span className={lang === 'en' ? 'on' : ''}>EN</span>
+      <span lang="en" className={lang === 'en' ? 'on' : ''}>EN</span>
+      <span lang="bn" className={lang === 'bn' ? 'on' : ''}>বাং</span>
     </button>
   );
 
@@ -59,7 +82,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      <header className="site-header">
+      <header className="site-header" ref={bar}>
         <div className="container header-main">
           <div className="header-left">
             <button className="icon-btn menu-toggle" aria-label="Open menu" onClick={() => setMenuOpen(true)}>
@@ -67,7 +90,7 @@ export default function Navbar() {
             </button>
             <Link to="/" className="brand">
               <img src={Logo} alt="ElectroMart" />
-              <span>Electro<b>Mart</b></span>
+              <span className="brand-text"><span>Electro<b>Mart</b></span><small>{t('brand.tagline')}</small></span>
             </Link>
           </div>
 
@@ -86,10 +109,17 @@ export default function Navbar() {
 
           <div className="header-icons">
             <LangSwitch className="hide-sm" />
+            <button
+              className="icon-btn theme-btn hide-sm"
+              onClick={() => setTheme(th => (th === 'dark' ? 'light' : 'dark'))}
+              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            >
+              <i key={theme} className={`fa-solid ${theme === 'dark' ? 'fa-sun' : 'fa-moon'} turn`} />
+            </button>
             <button className="icon-btn" aria-label="Search" onClick={() => setSearchOpen(o => !o)}>
               <i className="fa-solid fa-magnifying-glass" />
             </button>
-            <Link to="/wishlist" className="icon-btn hide-xs" aria-label={t('nav.wishlist')}>
+            <Link to="/wishlist" className="icon-btn hide-sm" aria-label={t('nav.wishlist')}>
               <i className="fa-regular fa-heart" />
               {wishlist.length > 0 && <span className="count">{wishlist.length}</span>}
             </Link>
@@ -129,6 +159,7 @@ export default function Navbar() {
             </Link>
           </div>
         </div>
+        <i className="read" aria-hidden="true" />
 
         <div className={`search-panel ${searchOpen ? 'open' : ''}`}>
           <form className="container search-form" onSubmit={onSearch}>
@@ -150,7 +181,16 @@ export default function Navbar() {
             <i className="fa-solid fa-xmark" />
           </button>
         </div>
-        <LangSwitch className="drawer-lang" />
+        <div className="drawer-tools">
+          <LangSwitch className="drawer-lang" />
+          <button
+            className="icon-btn"
+            onClick={() => setTheme(th => (th === 'dark' ? 'light' : 'dark'))}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+          >
+            <i key={theme} className={`fa-solid ${theme === 'dark' ? 'fa-sun' : 'fa-moon'} turn`} />
+          </button>
+        </div>
         <form className="drawer-search" onSubmit={onSearch}>
           <i className="fa-solid fa-magnifying-glass" />
           <input type="search" placeholder={t('nav.searchShort')} value={query} onChange={e => setQuery(e.target.value)} />

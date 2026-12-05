@@ -1,5 +1,6 @@
 import React from 'react';
 import Countdown from '../components/Countdown';
+import Dawn from '../components/Dawn';
 import ProductCard from '../components/ProductCard';
 import SectionHead from '../components/SectionHead';
 import { useShop } from '../context/ShopContext';
@@ -29,6 +30,7 @@ export default function Deals() {
   return (
     <>
       <section className="deals-hero">
+        <Dawn />
         <div className="container">
           <span className="pill"><i className="fa-solid fa-bolt" /> {t('deals.tag')}</span>
           <h1>{t('deals.title')}</h1>
