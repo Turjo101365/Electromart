@@ -34,11 +34,10 @@ export default function Navbar() {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
 
-  // Light / dark theme, remembered on this device.
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'light');
+  // The site always opens in the light theme; the toggle switches to dark for the current visit.
+  const [theme, setTheme] = useState('light');
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('em_theme', theme); } catch { /* storage blocked */ }
   }, [theme]);
 
   // Header lifts once the page scrolls, and a thin bar shows how far down the page you are.
