@@ -2,6 +2,9 @@
 const strings = {
   en: {
     // nav
+    'brand.tagline': 'Genuine electronics store',
+    'hero.kicker': 'ElectroMart · Dhaka',
+    'hero.ship': 'Same-day delivery in Dhaka',
     'nav.home': 'Home',
     'nav.shop': 'Shop',
     'nav.categories': 'Categories',
@@ -394,6 +397,9 @@ const strings = {
   },
 
   bn: {
+    'brand.tagline': 'আসল ইলেকট্রনিক্সের দোকান',
+    'hero.kicker': 'ইলেকট্রোমার্ট · ঢাকা',
+    'hero.ship': 'ঢাকায় একই দিনে ডেলিভারি',
     'nav.home': 'হোম',
     'nav.shop': 'শপ',
     'nav.categories': 'ক্যাটাগরি',

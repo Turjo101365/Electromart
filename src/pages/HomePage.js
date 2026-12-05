@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Countdown from '../components/Countdown';
+import Dawn from '../components/Dawn';
 import FaqList from '../components/FaqList';
 import ProductCarousel from '../components/ProductCarousel';
 import SectionHead from '../components/SectionHead';
@@ -34,33 +35,54 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, []);
 
+  const current = heroSlides[slide];
+  const words = t(`hero.${current.key}.title`).split(' ');
+  const head = words.slice(0, -2).join(' ');
+  const tail = words.slice(-2).join(' ');
+
   const deals = products.filter(p => p.oldPrice).sort((a, b) => b.oldPrice - b.price - (a.oldPrice - a.price));
   const ribbon = t('home.ribbon').split('|');
   const homeFaq = faqGroups[lang].flatMap(g => g.items).slice(0, 6);
 
   return (
     <div className="home">
-      {/* HERO SLIDER */}
+      {/* HERO: dawn backdrop, text on the left, a rotating showcase card on the right */}
       <section className="hero">
-        {heroSlides.map((s, i) => (
-          <div key={s.key} className={`hero-slide ${i === slide ? 'active' : ''}`} style={{ backgroundImage: `url(${s.image})` }}>
-            <div className="container hero-content">
-              <span className="pill">{t(`hero.${s.key}.tag`)}</span>
-              <h1>{t(`hero.${s.key}.title`)}</h1>
-              <p>{t(`hero.${s.key}.text`)}</p>
-              <Link to={s.link} className="btn btn-primary btn-lg">
+        <Dawn />
+        <div className="container hero-in">
+          <div className="hero-text" key={`t${slide}`}>
+            <span className="badge">{t(`hero.${current.key}.tag`)}</span>
+            <h1>{head}{tail && <> <em>{tail}</em></>}</h1>
+            <p className="lead">{t(`hero.${current.key}.text`)}</p>
+            <div className="actions">
+              <Link to={current.link} className="btn btn-primary btn-lg">
                 {t('hero.cta')} <i className="fa-solid fa-arrow-right" />
               </Link>
+              <Link to="/deals" className="btn btn-outline btn-lg">{t('nav.deals')}</Link>
             </div>
           </div>
-        ))}
-        <div className="hero-tabs container">
-          {heroSlides.map((s, i) => (
-            <button key={s.key} className={i === slide ? 'active' : ''} onClick={() => setSlide(i)}>
-              <span>{num(`0${i + 1}`)}</span> {t(`hero.${s.key}.tab`)}
-              <i className="bar" />
-            </button>
-          ))}
+
+          <figure className="showcase">
+            <div className="showcase-head">
+              <span className="mono">{t('hero.kicker')}</span>
+              <span className="mono">{num(`0${slide + 1}`)} / {num(`0${heroSlides.length}`)}</span>
+            </div>
+            <div className="showcase-box">
+              {heroSlides.map((s, i) => (
+                <img key={s.key} src={s.image} alt="" className={i === slide ? 'active' : ''} loading={i ? 'lazy' : 'eager'} />
+              ))}
+              <span className="showcase-tag left">{t(`hero.${current.key}.tab`)}</span>
+              <span className="showcase-tag right"><i className="fa-solid fa-truck-fast" /> {t('hero.ship')}</span>
+            </div>
+            <div className="hero-tabs">
+              {heroSlides.map((s, i) => (
+                <button key={s.key} className={i === slide ? 'active' : ''} onClick={() => setSlide(i)} aria-pressed={i === slide}>
+                  <span>{num(`0${i + 1}`)}</span> {t(`hero.${s.key}.tab`)}
+                  <i className="bar" />
+                </button>
+              ))}
+            </div>
+          </figure>
         </div>
       </section>
 
