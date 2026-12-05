@@ -19,7 +19,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="ElectroMart home page in English: &quot;Laptops built for every ambition&quot;">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Design](#design) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
 
 ## In 30 seconds
 
@@ -45,11 +45,32 @@ flowchart LR
 | --- | --- |
 | Shoppers | Categories, deals, product pages, cart, wishlist, checkout, sign-up / login, profile, order history and tracking |
 | Store owner | Edit `src/data/catalog.json` to change products; update order status with an admin key |
-| Everyone | Bangla ⇄ English, delivery charges by zone, free delivery over ৳5,000 |
+| Everyone | Bangla ⇄ English, light and dark themes, delivery charges by zone, free delivery over ৳5,000 |
+
+## Design
+
+The storefront was redesigned in the design language of the team's [AgroOrbit](https://github.com/Turjo101365/agroorbit) project:
+
+- **Palette.** Paper and ink with a teal accent and amber highlights, replacing the earlier maroon and gold.
+- **Type.** Geist for text, Geist Mono for labels and prices, Noto Sans Bengali for Bangla.
+- **Header.** A glass sticky header with pill navigation, the EN / বাং switch, a theme toggle and a thin reading-progress line.
+- **Hero.** A dawn-lit backdrop with a rotating product showcase card instead of a full-bleed photo slider.
+- **Light and dark.** The theme follows the system setting on the first visit and is then remembered on the device.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/dark/home.webp" alt="Home page in the dark theme"><br><sub><b>Home · dark theme</b></sub></td><td width="50%" valign="top"><img src="docs/screens/dark/product.webp" alt="Product page in the dark theme"><br><sub><b>Product page · dark theme</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/dark/deals.webp" alt="Deals page in the dark theme"><br><sub><b>Deals · dark theme</b></sub></td><td width="50%" valign="top"><img src="docs/screens/dark/about.webp" alt="About page in the dark theme"><br><sub><b>About · dark theme</b></sub></td></tr>
+</table>
+
+<p align="center">
+  <img src="docs/screens/phone/light.webp" width="250" alt="Home page on a phone, light theme">
+  <img src="docs/screens/phone/dark.webp" width="250" alt="Home page on a phone, dark theme">
+  <img src="docs/screens/phone/dark-products.webp" width="250" alt="Product list on a phone, dark theme">
+</p>
 
 ## Screenshots
 
-Every page, one picture each. Captured from the live site.
+Every page, one picture each, in the light theme. Captured from the live site.
 
 <table>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/home.webp" alt="Home"><br><sub><b>Home</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/products.webp" alt="All products"><br><sub><b>All products</b></sub></td></tr>
@@ -63,7 +84,7 @@ Every page, one picture each. Captured from the live site.
 
 | Layer | Technology |
 | --- | --- |
-| Frontend | React 19, React Router 7 (Create React App) |
+| Frontend | React 19, React Router 7 (Create React App), Geist type, light / dark themes |
 | Backend | Node.js, Express, JWT, bcrypt, pg |
 | Database | PostgreSQL |
 | Hosting | Render blueprint: database + API + static site |
