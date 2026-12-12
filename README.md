@@ -18,7 +18,7 @@
   <img src="docs/screens/overview.webp" width="1200" alt="ElectroMart home page in English: &quot;Laptops built for every ambition&quot;">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Design](#design) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Limitations](#limitations) · [Team](#team) · [Full technical documentation](#full-technical-documentation)
+**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Design](#design) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team) · [Full documentation](docs/DOCUMENTATION.md)
 
 ## In 30 seconds
 
@@ -91,6 +91,23 @@ DATABASE_URL=postgres://user:pass@localhost:5432/electromart npm start   # API o
 npm install && npm start                                                 # store on :3000
 ```
 
+## Project structure
+
+```text
+src/
+├── pages/          home, category, product, deals, cart, wishlist, checkout, track order, profile, auth
+├── components/     navbar, footer, product cards and carousel, page header, offer popup
+├── context/        ShopContext: cart, wishlist and account state
+├── i18n/           Bangla and English strings, language switch
+├── data/           catalog.json: products and categories (synced to the database)
+└── styles/         main.css: design tokens, light and dark themes
+backend/
+├── server.js       Express API: products, auth, orders, tracking
+└── db.js           PostgreSQL connection
+public/             index.html, favicon, logo
+render.yaml         Render blueprint: database, API and web
+```
+
 ## Limitations
 
 - No real payment gateway; orders are cash-on-delivery style.
@@ -108,67 +125,9 @@ npm install && npm start                                                 # store
 
 No licence file has been added yet; all rights reserved by the authors until one is.
 
-## Full technical documentation
+## Acknowledgements
 
-The complete original write-up — architecture, API reference, configuration and design notes — is kept below unchanged.
-
-<details>
-<summary><b>Open the full documentation</b></summary>
-
-# ElectroMart
-
-Online electronics store for Bangladesh — React frontend, Express + PostgreSQL backend, Bangla / English.
-
-## Structure
-
-| Path | What it is |
-| --- | --- |
-| `src/` | React app (Create React App). Pages in `src/pages`, shared UI in `src/components`. |
-| `src/i18n/` | Bangla & English text (`strings.js`, `content.js`) and the language switch. |
-| `src/data/catalog.json` | Product & category catalogue. **Edit this to change products** — the backend syncs it into the database on every start. |
-| `backend/` | REST API (`server.js`) and database setup (`db.js`). |
-| `render.yaml` | Render blueprint for the database, API and website. |
-
-## Run locally
-
-```bash
-# 1. API (needs a PostgreSQL database)
-cd backend && npm install
-DATABASE_URL=postgres://user:pass@localhost:5432/electromart npm start   # http://localhost:5000
-
-# 2. Website
-npm install
-npm start                                                                 # http://localhost:3000
-```
-
-Tables are created and the catalogue is seeded automatically when the API starts.
-
-## Environment variables
-
-| Where | Variable | Purpose |
-| --- | --- | --- |
-| API | `DATABASE_URL` | PostgreSQL connection string |
-| API | `JWT_SECRET` | Secret used to sign login tokens |
-| API | `ADMIN_KEY` | Key for updating order status (see below) |
-| API | `CORS_ORIGIN` | Optional, comma-separated allowed origins (default: all) |
-| Website | `REACT_APP_API_URL` | URL of the API, set at build time |
-
-## API
-
-- `GET /api/catalog` — categories, products and delivery charges
-- `POST /api/auth/signup`, `POST /api/auth/login`, `GET/PUT /api/auth/me`, `PUT /api/auth/password`
-- `POST /api/orders` — place an order (prices and stock are checked on the server)
-- `GET /api/orders/mine` — signed-in customer's orders
-- `GET /api/orders/track/:code` — public order tracking (no personal details)
-- `PATCH /api/orders/:code/status` — update status; send header `x-admin-key: <ADMIN_KEY>` and body `{"status": "Shipped"}`
-  (allowed: Processing, Confirmed, Shipped, Out for delivery, Delivered, Cancelled)
-- `POST /api/newsletter`, `POST /api/contact`
-
-## Delivery charges
-
-Inside Dhaka ৳60, outside Dhaka ৳120, free over ৳5,000 — set in `src/data/catalog.json` → `shipping`.
-
-</details>
+Started as a team project by Feroz Alam with Nazmus Jahan Roxy; redesigned with light and dark themes.
 
 ---
 
