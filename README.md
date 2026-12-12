@@ -1,66 +1,80 @@
-<picture>
-  <img alt="ElectroMart: Genuine electronics, delivered fast — in Bangla and English." src="docs/brand/banner-light.svg" width="100%">
-</picture>
+<p align="center">
+  <picture>
+    <img alt="ElectroMart: Genuine electronics, delivered fast — in Bangla and English." src="docs/brand/banner-light.svg?v=2" width="100%">
+  </picture>
+</p>
 
-<p align="center"><b lang="bn">আসল ইলেকট্রনিক্স, দ্রুত ডেলিভারি</b><br><sub>"Genuine electronics, delivered fast"</sub></p>
+<h1 align="center">ElectroMart</h1>
 
-**An online electronics store for Bangladesh with a real order pipeline.** A React storefront in Bangla and English talks to an Express + PostgreSQL API that owns prices, stock and order status — so nothing important is trusted to the browser.
+<p align="center"><b lang="bn">আসল ইলেকট্রনিক্স, দ্রুত ডেলিভারি</b><br>Genuine electronics, delivered fast: a bilingual online store for Bangladesh with a real order pipeline</p>
 
-![React: 19](https://img.shields.io/badge/React-19-1F1214?logo=react) ![Express: API](https://img.shields.io/badge/Express-API-1F1214?logo=express) ![PostgreSQL: database](https://img.shields.io/badge/PostgreSQL-database-1F1214?logo=postgresql) ![Render: blueprint](https://img.shields.io/badge/Render-blueprint-1F1214?logo=render)
+<p align="center">
+  <img src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" alt="React 19">
+  <img src="https://img.shields.io/badge/React%20Router-7-CA4245?logo=reactrouter&logoColor=white" alt="React Router 7">
+  <img src="https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white" alt="Node.js and Express">
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL">
+  <img src="https://img.shields.io/badge/JWT-bcrypt-000000?logo=jsonwebtokens&logoColor=white" alt="JWT and bcrypt">
+  <img src="https://img.shields.io/badge/store-live%20on%20Render-46E3B7?logo=render&logoColor=black" alt="Store live on Render">
+</p>
 
-|  |  |
-| --- | --- |
+<p align="center">Every page in <b>Bangla and English</b>, light theme first with an optional dark mode.</p>
+
+| | |
+|---|---|
 | **Live store** | <https://electromart700.onrender.com> |
-| **API health** | <https://electromart700-api.onrender.com/api/health> |
-| **Repository** | https://github.com/Turjo101365/electromart |
+| **Live API** | <https://electromart700-api.onrender.com/api/health> |
+| **Repository** | <https://github.com/Turjo101365/Electromart> |
 
 <p align="center">
   <img src="docs/screens/overview.webp" width="1200" alt="ElectroMart home page in English: &quot;Laptops built for every ambition&quot;">
 </p>
 
-**Contents:** [In 30 seconds](#in-30-seconds) · [How it works](#how-it-works) · [What's inside](#whats-inside) · [Design](#design) · [Screenshots](#screenshots) · [Tech stack](#tech-stack) · [Quick start](#quick-start) · [Project structure](#project-structure) · [Limitations](#limitations) · [Team](#team) · [Full documentation](docs/DOCUMENTATION.md)
+## Contents
 
-## In 30 seconds
+- [Overview](#overview)
+- [Screenshots](#screenshots)
+- [Design](#design)
+- [Architecture](#architecture)
+- [Request lifecycle](#request-lifecycle)
+- [Orders and stock](#orders-and-stock)
+- [Results](#results)
+- [Quick start](#quick-start)
+- [Deploy](#deploy)
+- [Configuration](#configuration)
+- [Reliability](#reliability)
+- [Limitations](#limitations)
+- [Security and privacy](#security-and-privacy)
+- [Credits](#credits)
+- [Team](#team)
 
-- **The problem.** Student storefronts usually trust the browser — prices, stock and orders can be tampered with and vanish on refresh.
-- **What we built.** A 19-route React store with cart, wishlist, checkout, accounts, order history and public order tracking.
-- **How it works.** The API re-checks prices and stock on every order, restores stock on cancellation, hashes passwords with bcrypt and issues JWTs.
-- **Where it stands.** Live on Render as database + API + static site: 8 categories, 24 products, delivery inside / outside Dhaka.
+## Overview
 
-## How it works
+Student storefronts usually trust the browser: prices, stock and orders can be tampered with and vanish on refresh. ElectroMart is a complete store — catalogue, cart and wishlist, checkout, accounts, order history and public order tracking — where the API owns prices, stock and order status.
 
-```mermaid
-flowchart LR
-  C["Storefront<br/>React 19 · বাংলা / English"] --> A["Express API"]
-  A --> V["Server-side checks<br/>price · stock · status"]
-  V --> DB[("PostgreSQL")]
-  K["catalog.json"] -->|"synced on start"| DB
-  T["Track order by code"] --> A
-```
+Two rules hold everywhere: **the server decides every price and every stock count**, and **the catalogue lives in one file** (`src/data/catalog.json`), synced into the database on every start.
 
-## What's inside
+### Key features
 
-| For | What they get |
-| --- | --- |
-| Shoppers | Categories, deals, product pages, cart, wishlist, checkout, sign-up / login, profile, order history and tracking |
-| Store owner | Edit `src/data/catalog.json` to change products; update order status with an admin key |
-| Everyone | Bangla ⇄ English, light theme with an optional dark mode, delivery charges by zone, free delivery over ৳5,000 |
+- **Catalogue:** 8 categories and 24 products, deals with countdowns, product pages with galleries and ratings.
+- **Cart and wishlist:** kept in the browser, re-checked by the server at checkout.
+- **Checkout:** delivery inside Dhaka ৳60, outside ৳120, free over ৳5,000; cash-on-delivery style orders with a tracking code.
+- **Accounts:** sign up, log in, profile, password change and order history.
+- **Order tracking:** public tracking by code, without personal details.
+- **Bilingual and themed:** Bangla ⇄ English on every page; opens in light, with a dark toggle for the visit.
 
-## Design
+### Endpoints
 
-The storefront was redesigned in the design language of the team's [AgroOrbit](https://github.com/Turjo101365/agroorbit) project:
-
-- **Palette.** Paper and ink with a teal accent and amber highlights, replacing the earlier maroon and gold.
-- **Type.** Geist for text, Geist Mono for labels and prices, Noto Sans Bengali for Bangla.
-- **Header.** A glass sticky header with pill navigation, the EN / বাং switch, a theme toggle and a thin reading-progress line.
-- **Hero.** A dawn-lit backdrop with a rotating product showcase card instead of a full-bleed photo slider.
-- **Light first.** The store always opens in the light theme; a toggle in the header switches to dark for the current visit.
-
-<p align="center">
-  <img src="docs/screens/phone/light.webp" width="250" alt="Home page on a phone">
-  <img src="docs/screens/phone/products.webp" width="250" alt="Product list on a phone">
-  <img src="docs/screens/phone/product.webp" width="250" alt="Product page on a phone">
-</p>
+| Method and path | Purpose |
+|---|---|
+| `GET /api/health` | Up check |
+| `GET /api/catalog`, `GET /api/products/{id}` | Categories, products and delivery charges |
+| `POST /api/auth/signup`, `POST /api/auth/login` | Accounts (bcrypt, JWT) |
+| `GET` / `PUT /api/auth/me`, `PUT /api/auth/password` | Profile and password |
+| `POST /api/orders` | Place an order; prices and stock checked on the server |
+| `GET /api/orders/mine` | The signed-in customer's orders |
+| `GET /api/orders/track/{code}` | Public order tracking |
+| `PATCH /api/orders/{code}/status` | Update status with the `x-admin-key` header |
+| `POST /api/newsletter`, `POST /api/contact` | Newsletter and contact form |
 
 ## Screenshots
 
@@ -74,60 +88,157 @@ Every page, one picture each, in the light theme. Captured from the live site.
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/faq.webp" alt="FAQ"><br><sub><b>FAQ</b></sub></td></tr>
 </table>
 
-## Tech stack
+## Design
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 19, React Router 7 (Create React App), Geist type, light theme with optional dark mode |
-| Backend | Node.js, Express, JWT, bcrypt, pg |
-| Database | PostgreSQL |
-| Hosting | Render blueprint: database + API + static site |
+The storefront was redesigned in the design language of the team's [AgroOrbit](https://github.com/Turjo101365/AgroOrbit) project.
+
+| Part | Choice |
+|---|---|
+| Palette | Paper and ink with a teal accent and amber highlights |
+| Type | Geist for text, Geist Mono for labels and prices, Noto Sans Bengali for Bangla |
+| Header | Glass sticky header with pill navigation, the EN / বাং switch, a theme toggle and a reading-progress line |
+| Hero | A dawn-lit backdrop with a rotating product showcase card |
+| Theme | Always opens light; the toggle switches to dark for the current visit |
+
+<p align="center">
+  <img src="docs/screens/phone/light.webp" width="250" alt="Home page on a phone">
+  <img src="docs/screens/phone/products.webp" width="250" alt="Product list on a phone">
+  <img src="docs/screens/phone/product.webp" width="250" alt="Product page on a phone">
+</p>
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U["Shopper's browser"] --> W["React storefront<br/>(Render static site)"]
+    W -- "HTTPS JSON + JWT" --> A["Express API<br/>(Render web service)"]
+    A --> DB[("PostgreSQL<br/>products, users, orders")]
+    K["src/data/catalog.json"] -- "synced on start" --> DB
+    O["Store owner"] -- "x-admin-key" --> A
+```
+
+| File | Responsibility |
+|---|---|
+| `backend/server.js` | Express API: catalogue, auth, orders, tracking, status updates |
+| `backend/db.js` | PostgreSQL pool, migrations and catalogue sync |
+| `src/data/catalog.json` | Products, categories and delivery charges — edit this to change the store |
+| `src/pages/` | Home, category, product, deals, cart, wishlist, checkout, tracking, profile, auth, policy, FAQ |
+| `src/components/` | Navbar, footer, product cards and carousel, page header, offer popup |
+| `src/context/ShopContext.js` | Cart, wishlist and account state |
+| `src/i18n/` | Bangla and English strings and the language switch |
+| `src/styles/main.css` | Design tokens and light / dark themes |
+| `render.yaml` | Render blueprint: database, API and static site |
+
+## Request lifecycle
+
+Placing an order:
+
+```mermaid
+sequenceDiagram
+    participant S as Shopper
+    participant W as Store
+    participant A as API
+    participant D as PostgreSQL
+    S->>W: checkout (items, address, inside / outside Dhaka)
+    W->>A: POST /api/orders
+    A->>D: BEGIN
+    loop each item
+        A->>D: SELECT product FOR UPDATE
+        A->>A: check it exists and stock ≥ quantity
+        A->>D: decrement stock
+    end
+    A->>A: subtotal from server prices, delivery charge by zone
+    A->>D: insert order with code EM######, COMMIT
+    A-->>W: order with tracking code
+    W-->>S: order success page
+```
+
+## Orders and stock
+
+| Rule | Definition |
+|---|---|
+| Prices | Always read from the database; the browser's prices are ignored |
+| Stock | Products are locked (`FOR UPDATE`) inside one transaction; a short item returns 409 with what is left |
+| Quantity | 1 to 20 per line |
+| Delivery | Inside Dhaka ৳60, outside ৳120, free over ৳5,000 (`catalog.json` → `shipping`) |
+| Status | Processing, Confirmed, Shipped, Out for delivery, Delivered, Cancelled |
+| Cancellation | Moving into Cancelled restores stock; moving out of it takes stock again |
+
+## Results
+
+Checked on 12 December 2026.
+
+| Check | Command | Result |
+|---|---|---|
+| Live API | `GET /api/health` | `{"ok":true}` |
+| Live catalogue | `GET /api/catalog` | 8 categories, 24 products, delivery 60 / 120, free over 5,000 |
+| Live store | Open the Render URL | All pages in the screenshots load in the light theme |
 
 ## Quick start
 
 ```bash
 cd backend && npm install
-DATABASE_URL=postgres://user:pass@localhost:5432/electromart npm start   # API on :5000
-npm install && npm start                                                 # store on :3000
+DATABASE_URL=postgres://user:pass@localhost:5432/electromart JWT_SECRET=dev ADMIN_KEY=dev npm start   # API on :5000
+npm install && REACT_APP_API_URL=http://localhost:5000 npm start                                     # store on :3000
 ```
 
-## Project structure
+The API creates its tables and syncs `src/data/catalog.json` on start. Update an order: `curl -X PATCH …/api/orders/EM123456/status -H "x-admin-key: dev" -H "Content-Type: application/json" -d '{"status":"Shipped"}'`.
 
-```text
-src/
-├── pages/          home, category, product, deals, cart, wishlist, checkout, track order, profile, auth
-├── components/     navbar, footer, product cards and carousel, page header, offer popup
-├── context/        ShopContext: cart, wishlist and account state
-├── i18n/           Bangla and English strings, language switch
-├── data/           catalog.json: products and categories (synced to the database)
-└── styles/         main.css: design tokens, light and dark themes
-backend/
-├── server.js       Express API: products, auth, orders, tracking
-└── db.js           PostgreSQL connection
-public/             index.html, favicon, logo
-render.yaml         Render blueprint: database, API and web
-```
+## Deploy
+
+| Part | Service | URL |
+|---|---|---|
+| Store | Render static site `electromart700` | <https://electromart700.onrender.com> |
+| API | Render web service `electromart700-api` (Singapore, free) | <https://electromart700-api.onrender.com> |
+| Database | Render PostgreSQL `electromart700-db` (Singapore, free) | Internal only |
+
+`render.yaml` creates all three; Render generates `JWT_SECRET` and `ADMIN_KEY`, and wires `DATABASE_URL` from the database. The static site rewrites every path to `index.html`.
+
+## Configuration
+
+| Var | Where | Meaning |
+|---|---|---|
+| `DATABASE_URL` | API | PostgreSQL connection string |
+| `JWT_SECRET` | API | Signs login tokens (30-day expiry) |
+| `ADMIN_KEY` | API | Key for updating order status |
+| `CORS_ORIGIN` | API | Optional comma-separated allowed origins (default: all) |
+| `REACT_APP_API_URL` | Store | API URL, set at build time |
+
+## Reliability
+
+| Layer | What it does |
+|---|---|
+| Orders | One transaction with row locks: no overselling, no half-written orders |
+| Status | Status changes run in a transaction and keep stock consistent on cancel / un-cancel |
+| Catalogue | Synced from one JSON file on every start |
+| Input | JSON bodies limited to 100 KB; required checkout fields validated |
 
 ## Limitations
 
 - No real payment gateway; orders are cash-on-delivery style.
 - Order status is updated with a shared admin key, not a full admin panel.
+- The free Render services sleep when idle, so the first visit can be slow.
+
+## Security and privacy
+
+- Passwords are hashed with bcrypt; sessions are JWTs.
+- Public tracking shows order status without personal details.
+- Status updates need the admin key; secrets are generated by Render and never committed.
+
+## Credits
+
+- Started as a team project by Feroz Alam with Nazmus Jahan Roxy; redesigned with light and dark themes.
+- Open-source packages: React, React Router, Create React App, Express, pg, bcryptjs, jsonwebtoken; Geist and Noto Sans Bengali fonts.
+- Original technical notes: [docs/DOCUMENTATION.md](docs/DOCUMENTATION.md).
+- License: none yet; all rights reserved by the authors until one is added.
 
 ## Team
 
 | Name | Role | GitHub |
-| --- | --- | --- |
+|---|---|---|
 | Feroz Alam | Original author | [@feroz49](https://github.com/feroz49) |
 | Nazmus Jahan Roxy | Team member | — |
 | Tanmoy Chowdhury Turjo | Team member · redesign | [@Turjo101365](https://github.com/Turjo101365) |
-
-## Licence
-
-No licence file has been added yet; all rights reserved by the authors until one is.
-
-## Acknowledgements
-
-Started as a team project by Feroz Alam with Nazmus Jahan Roxy; redesigned with light and dark themes.
 
 ---
 
