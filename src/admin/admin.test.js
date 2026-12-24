@@ -95,3 +95,21 @@ test('stock is changed in the product list, and a wrong number is put back', asy
   expect(screen.queryByText('Desk Fan')).toBeNull();
   expect(screen.getByRole('button', { name: 'Show in shop' })).toBeInTheDocument();
 });
+
+test('editing a product sends only what was changed', async () => {
+  sessionStorage.setItem('em_admin', JSON.stringify({ token: 'tok', expiresAt: new Date(Date.now() + 1e6).toISOString() }));
+  window.history.pushState({}, '', '/admin/products/7');
+  const product = {
+    id: 7, name: 'Desk Fan', brand: 'Walton', category: 'audio', price: 1500, oldPrice: null, stock: 3, hidden: false,
+    images: ['https://example.com/a.jpg'], description: { en: 'Quiet', bn: '' }, featured: false,
+  };
+  global.fetch = jest.fn(url => (url.includes('/admin/products') ? reply(200, [product]) : reply(500, {})));
+  render(<App />);
+  fireEvent.change(await screen.findByLabelText('Price (৳)'), { target: { value: '1400' } });
+  fireEvent.change(screen.getByLabelText('Old price (৳), if on offer'), { target: { value: '1500' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+  expect(await screen.findByText('Desk Fan saved')).toBeInTheDocument();
+  const put = global.fetch.mock.calls.find(([, o]) => o.method === 'PUT');
+  expect(put[0]).toMatch(/\/admin\/products\/7$/);
+  expect(JSON.parse(put[1].body)).toEqual({ price: 1400, oldPrice: 1500 });
+});

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useShop } from '../context/ShopContext';
 import { useLang } from '../i18n/LanguageContext';
 import { useAdmin } from './AdminLayout';
@@ -55,8 +56,11 @@ export default function Products() {
     <>
       <div className="row-between admin-head">
         <h1>{t('admin.products')}</h1>
-        <input type="search" className="admin-search" value={q} onChange={e => setQ(e.target.value)}
-          placeholder={t('admin.searchProducts')} aria-label={t('admin.searchProducts')} />
+        <div className="admin-actions">
+          <input type="search" className="admin-search" value={q} onChange={e => setQ(e.target.value)}
+            placeholder={t('admin.searchProducts')} aria-label={t('admin.searchProducts')} />
+          <Link to="/admin/products/new" className="btn btn-primary">{t('admin.newProduct')}</Link>
+        </div>
       </div>
       <div className="admin-filters" role="group" aria-label={t('admin.show')}>
         {Object.keys(views).map(v => (
@@ -71,7 +75,7 @@ export default function Products() {
           <li key={p.id} className={`admin-product ${p.hidden ? 'is-hidden' : ''}`}>
             <img src={p.images[0]} alt="" loading="lazy" width="56" height="56" />
             <span className="admin-product-name">
-              <strong>{p.name}</strong>
+              <Link to={`/admin/products/${p.id}`} aria-label={`${t('admin.edit')}: ${p.name}`}>{p.name}</Link>
               <small>{p.brand} · {pick(getCategory(p.category)?.name) || p.category}</small>
             </span>
             <span className="admin-money">
