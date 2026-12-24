@@ -14,6 +14,7 @@ const PAGES = [
   { to: '/admin', end: true, icon: 'fa-chart-column', label: 'admin.overview' },
   { to: '/admin/orders', icon: 'fa-box', label: 'admin.orders' },
   { to: '/admin/products', icon: 'fa-tags', label: 'admin.products' },
+  { to: '/admin/messages', icon: 'fa-envelope', label: 'admin.messages' },
 ];
 
 const readToken = () => {
