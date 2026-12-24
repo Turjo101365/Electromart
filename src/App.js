@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ShopProvider } from './context/ShopContext';
 import { LanguageProvider } from './i18n/LanguageContext';
@@ -23,12 +24,20 @@ import FAQ from './pages/FAQ';
 import Policy from './pages/Policy';
 import NotFound from './pages/NotFound';
 
+// Loaded only when somebody opens /admin
+const AdminLayout = lazy(() => import('./admin/AdminLayout'));
+const Overview = lazy(() => import('./admin/Overview'));
+
 function App() {
   return (
     <LanguageProvider>
       <ShopProvider>
         <Router>
+          <Suspense fallback={null}>
           <Routes>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Overview />} />
+            </Route>
             <Route element={<Layout />}>
               <Route path="/" element={<HomePage />} />
 
@@ -61,6 +70,7 @@ function App() {
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>
+          </Suspense>
         </Router>
       </ShopProvider>
     </LanguageProvider>

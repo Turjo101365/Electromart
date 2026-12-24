@@ -1,6 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import strings from './strings';
+import shopStrings from './strings';
+import adminStrings from './adminStrings';
 
+const strings = {
+  en: { ...shopStrings.en, ...adminStrings.en },
+  bn: { ...shopStrings.bn, ...adminStrings.bn },
+};
 const LanguageContext = createContext(null);
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 
