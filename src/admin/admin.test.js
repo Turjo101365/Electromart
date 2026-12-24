@@ -113,3 +113,19 @@ test('editing a product sends only what was changed', async () => {
   expect(put[0]).toMatch(/\/admin\/products\/7$/);
   expect(JSON.parse(put[1].body)).toEqual({ price: 1400, oldPrice: 1500 });
 });
+
+test('a message is marked as answered', async () => {
+  sessionStorage.setItem('em_admin', JSON.stringify({ token: 'tok', expiresAt: new Date(Date.now() + 1e6).toISOString() }));
+  window.history.pushState({}, '', '/admin/messages');
+  const message = { id: 5, name: 'Rahim', email: 'rahim@example.com', subject: 'Stock?', body: 'Is it there?', createdAt: '2026-01-05T10:00:00Z' };
+  let answered = false;
+  global.fetch = jest.fn((url, o) => {
+    if (o.method === 'PATCH') ({ answered } = JSON.parse(o.body));
+    return url.includes('/admin/messages') ? reply(200, { messages: [{ ...message, answered }], waiting: answered ? 0 : 1 }) : reply(500, {});
+  });
+  render(<App />);
+  expect(await screen.findByText('1 unanswered')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Reply by email' })).toHaveAttribute('href', 'mailto:rahim@example.com?subject=Re%3A%20Stock%3F');
+  fireEvent.click(screen.getByRole('button', { name: 'Mark as answered' }));
+  expect(await screen.findByText('0 unanswered')).toBeInTheDocument();
+});

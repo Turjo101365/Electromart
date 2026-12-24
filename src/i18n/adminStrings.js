@@ -71,6 +71,13 @@ const adminStrings = {
     'admin.featured': 'Show on the home page',
     'admin.save': 'Save',
     'admin.back': 'Back',
+    'admin.messages': 'Messages',
+    'admin.unanswered': '{n} unanswered',
+    'admin.noMessages': 'No messages yet.',
+    'admin.noSubject': 'No subject',
+    'admin.reply': 'Reply by email',
+    'admin.markAnswered': 'Mark as answered',
+    'admin.reopen': 'Mark as unanswered',
   },
   bn: {
     'admin.title': 'অ্যাডমিন',
@@ -143,6 +150,13 @@ const adminStrings = {
     'admin.featured': 'হোম পেজে দেখান',
     'admin.save': 'সেভ করুন',
     'admin.back': 'ফিরে যান',
+    'admin.messages': 'বার্তা',
+    'admin.unanswered': '{n}টির উত্তর বাকি',
+    'admin.noMessages': 'এখনো কোনো বার্তা নেই।',
+    'admin.noSubject': 'বিষয় নেই',
+    'admin.reply': 'ইমেইলে উত্তর দিন',
+    'admin.markAnswered': 'উত্তর দেওয়া হয়েছে',
+    'admin.reopen': 'উত্তর বাকি',
   },
 };
 
