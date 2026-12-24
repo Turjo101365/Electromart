@@ -72,6 +72,9 @@ const shippingFor = (subtotal, area) => {
   return area === 'inside' ? shipping.insideDhaka : shipping.outsideDhaka;
 };
 
+// Text from a form, cut to the length the shop can show; undefined when it was not sent as text.
+const trimmed = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : undefined);
+const isPassword = s => typeof s === 'string' && s.length >= 6;
 const isEmail = s => typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
 app.use(readUser);
@@ -103,14 +106,14 @@ app.get('/api/products/:id', wrap(async (req, res) => {
 // Auth
 app.post('/api/auth/signup', wrap(async (req, res) => {
   const { name, email, password } = req.body || {};
-  if (!name || !isEmail(email) || !password || password.length < 6) {
+  if (!trimmed(name, 100) || !isEmail(email) || !isPassword(password)) {
     return res.status(400).json({ error: 'Name, a valid email and a 6+ character password are required' });
   }
   const hash = await bcrypt.hash(password, 10);
   try {
     const { rows } = await pool.query(
       'INSERT INTO users (name, email, password_hash) VALUES ($1, lower($2), $3) RETURNING *',
-      [name.trim(), email.trim(), hash]
+      [trimmed(name, 100), email.trim(), hash]
     );
     res.status(201).json({ token: sign(rows[0]), user: userOut(rows[0]) });
   } catch (e) {
@@ -140,8 +143,9 @@ app.put('/api/auth/me', requireUser, wrap(async (req, res) => {
   const { rows } = await pool.query(
     `UPDATE users SET name=COALESCE(NULLIF($2,''), name), phone=COALESCE($3, phone), address=COALESCE($4, address), city=COALESCE($5, city)
      WHERE id=$1 RETURNING *`,
-    [req.userId, name, phone, address, city]
+    [req.userId, trimmed(name, 100), trimmed(phone, 30), trimmed(address, 300), trimmed(city, 50)]
   );
+  if (!rows[0]) return res.status(401).json({ error: 'Please sign in' });
   res.json(userOut(rows[0]));
 }));
 
@@ -151,7 +155,7 @@ app.put('/api/auth/password', requireUser, wrap(async (req, res) => {
   if (!rows[0] || !(await bcrypt.compare(String(current || ''), rows[0].password_hash))) {
     return res.status(400).json({ error: 'Current password is incorrect' });
   }
-  if (!next || next.length < 6) return res.status(400).json({ error: 'New password must be at least 6 characters' });
+  if (!isPassword(next)) return res.status(400).json({ error: 'New password must be at least 6 characters' });
   await pool.query('UPDATE users SET password_hash=$2 WHERE id=$1', [req.userId, await bcrypt.hash(next, 10)]);
   res.json({ ok: true });
 }));

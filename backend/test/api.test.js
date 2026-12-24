@@ -104,3 +104,17 @@ test('tracking hides the customer, and cancelling returns the stock', async () =
   assert.equal((await call('PATCH', path, { status: 'Cancelled' }, { 'x-admin-key': 'test-admin-key' })).status, 200);
   assert.equal(await stockOf(a), 10);
 });
+
+test('account forms with the wrong kind of value are refused, not a server error', async () => {
+  const email = `form${Date.now()}@example.com`;
+  for (const bad of [{ name: 5, email, password: 'secret1' }, { name: 'A', email, password: [1, 2, 3, 4, 5, 6] }, { name: '  ', email, password: 'secret1' }]) {
+    assert.equal((await call('POST', '/api/auth/signup', bad)).status, 400);
+  }
+  const { body } = await call('POST', '/api/auth/signup', { name: ' Salma ', email, password: 'secret1' });
+  assert.equal(body.user.name, 'Salma');
+  const auth = { Authorization: `Bearer ${body.token}` };
+  const saved = await call('PUT', '/api/auth/me', { phone: '0180', city: '', name: '' }, auth);
+  assert.deepEqual([saved.body.name, saved.body.phone, saved.body.city], ['Salma', '0180', '']);
+  await pool.query('DELETE FROM users WHERE id=$1', [body.user.id]);
+  assert.equal((await call('PUT', '/api/auth/me', { phone: '1' }, auth)).status, 401);
+});
