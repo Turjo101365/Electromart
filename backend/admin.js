@@ -83,5 +83,41 @@ module.exports = function createAdmin({ jwtSecret, adminKey, pool, orderOut, ord
     res.json(orderOut(rows[0]));
   }));
 
+  // Sales of the last ?days=30, by Dhaka calendar day. Cancelled orders are counted apart, never as sales.
+  router.get('/summary', wrap(async (req, res) => {
+    const days = [7, 30, 90].includes(Number(req.query.days)) ? Number(req.query.days) : 30;
+    const since = `date_trunc('day', now() AT TIME ZONE 'Asia/Dhaka') - make_interval(days => $1 - 1)`;
+    const inPeriod = `created_at AT TIME ZONE 'Asia/Dhaka' >= ${since}`;
+    const [totals, daily, top, low] = await Promise.all([
+      pool.query(
+        `SELECT count(*) FILTER (WHERE status <> 'Cancelled')::int AS orders,
+                coalesce(sum(total) FILTER (WHERE status <> 'Cancelled'), 0)::int AS revenue,
+                count(*) FILTER (WHERE status = 'Cancelled')::int AS cancelled,
+                count(*) FILTER (WHERE status = 'Processing')::int AS waiting
+         FROM orders WHERE ${inPeriod}`, [days]),
+      pool.query(
+        `SELECT to_char(d, 'YYYY-MM-DD') AS day, coalesce(s.orders, 0)::int AS orders, coalesce(s.revenue, 0)::int AS revenue
+         FROM generate_series(${since}, now() AT TIME ZONE 'Asia/Dhaka', interval '1 day') d
+         LEFT JOIN (
+           SELECT date_trunc('day', created_at AT TIME ZONE 'Asia/Dhaka') AS day, count(*) AS orders, sum(total) AS revenue
+           FROM orders WHERE status <> 'Cancelled' GROUP BY 1
+         ) s ON s.day = d
+         ORDER BY d`, [days]),
+      pool.query(
+        `SELECT (i->>'id')::int AS id, max(i->>'name') AS name, sum((i->>'qty')::int)::int AS sold,
+                sum((i->>'qty')::int * (i->>'price')::int)::int AS revenue
+         FROM orders, jsonb_array_elements(items) i
+         WHERE status <> 'Cancelled' AND ${inPeriod}
+         GROUP BY 1 ORDER BY sold DESC, id LIMIT 5`, [days]),
+      pool.query('SELECT id, name, stock FROM products WHERE stock <= 5 ORDER BY stock, id LIMIT 10'),
+    ]);
+    const { orders, revenue, cancelled, waiting } = totals.rows[0];
+    res.json({
+      days, orders, revenue, cancelled, waiting,
+      average: orders ? Math.round(revenue / orders) : 0,
+      daily: daily.rows, topProducts: top.rows, lowStock: low.rows,
+    });
+  }));
+
   return { router, requireAdmin };
 };
