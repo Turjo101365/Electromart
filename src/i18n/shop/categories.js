@@ -1,0 +1,38 @@
+const categories = {
+  en: {
+    'cat.title': 'Shop by Category',
+    'cat.sub': 'Find exactly what you need from our curated collections.',
+    'cat.from': '{n} products · from {price}',
+    'deals.tag': 'Flash Sale',
+    'deals.title': "Today's Hottest Deals",
+    'deals.sub': 'Unbeatable prices on genuine electronics. New deals every day — prices reset at midnight.',
+    'deals.live': '{n} deals live',
+    'deals.biggest': 'Biggest Discounts',
+    'deals.filter': 'Filter in shop',
+    'coupon.1': '10% off your first order',
+    'coupon.1n': 'Max {amount}',
+    'coupon.2': 'Free delivery on any order',
+    'coupon.2n': 'This week only',
+    'coupon.3': '{amount} off with bKash',
+    'coupon.3n': 'Min. order {min}',
+  },
+  bn: {
+    'cat.title': 'ক্যাটাগরি অনুযায়ী কিনুন',
+    'cat.sub': 'আপনার প্রয়োজনীয় পণ্যটি খুঁজে নিন আমাদের বাছাই করা সংগ্রহ থেকে।',
+    'cat.from': '{n} টি পণ্য · {price} থেকে শুরু',
+    'deals.tag': 'ফ্ল্যাশ সেল',
+    'deals.title': 'আজকের সেরা অফার',
+    'deals.sub': 'অরিজিনাল ইলেকট্রনিক্সে অবিশ্বাস্য দাম। প্রতিদিন নতুন অফার — মধ্যরাতে দাম রিসেট হয়।',
+    'deals.live': '{n} টি অফার চলছে',
+    'deals.biggest': 'সবচেয়ে বড় ছাড়',
+    'deals.filter': 'শপে ফিল্টার করুন',
+    'coupon.1': 'প্রথম অর্ডারে ১০% ছাড়',
+    'coupon.1n': 'সর্বোচ্চ {amount}',
+    'coupon.2': 'যেকোনো অর্ডারে ফ্রি ডেলিভারি',
+    'coupon.2n': 'শুধু এই সপ্তাহে',
+    'coupon.3': 'বিকাশে {amount} ছাড়',
+    'coupon.3n': 'সর্বনিম্ন অর্ডার {min}',
+  },
+};
+
+export default categories;
