@@ -6,6 +6,10 @@ const crypto = require('crypto');
 const { pool, migrate, seed, shipping } = require('./db');
 
 const PORT = process.env.PORT || 5000;
+if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is not set. Refusing to start in production with a public default.');
+  process.exit(1);
+}
 const JWT_SECRET = process.env.JWT_SECRET || 'dev-only-secret-change-me';
 const ADMIN_KEY = process.env.ADMIN_KEY;
 const ORDER_STATUSES = ['Processing', 'Confirmed', 'Shipped', 'Out for delivery', 'Delivered', 'Cancelled'];
