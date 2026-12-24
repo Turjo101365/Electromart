@@ -43,3 +43,23 @@ test('an expired session leads back to the sign-in form', async () => {
   expect(await screen.findByLabelText('Admin key')).toBeInTheDocument();
   await waitFor(() => expect(sessionStorage.getItem('em_admin')).toBeNull());
 });
+
+test('an order is opened and its status changed', async () => {
+  sessionStorage.setItem('em_admin', JSON.stringify({ token: 'tok', expiresAt: new Date(Date.now() + 1e6).toISOString() }));
+  window.history.pushState({}, '', '/admin/orders');
+  const order = {
+    id: 'EM1', date: '2026-01-05T10:00:00Z', status: 'Processing', payment: 'Cash', shipping: 60, total: 1060,
+    items: [{ id: 1, name: 'Desk Fan', qty: 2, price: 500 }], customer: { name: 'Rahim', phone: '01700000000', address: 'Road 5', city: 'Dhaka' },
+  };
+  const byStatus = { Processing: 1, Confirmed: 0, Shipped: 0, 'Out for delivery': 0, Delivered: 0, Cancelled: 0 };
+  global.fetch = jest.fn(url => (url.includes('/admin/orders') ? reply(200, { orders: [order], page: 1, pages: 1, total: 1, byStatus }) : reply(url.includes('/catalog') ? 500 : 200, {})));
+  render(<App />);
+  fireEvent.click(await screen.findByRole('button', { name: /#EM1/ }));
+  expect(screen.getByText('Road 5, Dhaka')).toBeInTheDocument();
+  expect(screen.getByText('Desk Fan × 2')).toBeInTheDocument();
+
+  fireEvent.change(screen.getByLabelText('Status of order EM1'), { target: { value: 'Shipped' } });
+  expect(await screen.findByText('Order EM1 updated')).toBeInTheDocument();
+  const [, options] = global.fetch.mock.calls.find(([url]) => url.endsWith('/orders/EM1/status'));
+  expect([options.method, options.body]).toEqual(['PATCH', '{"status":"Shipped"}']);
+});

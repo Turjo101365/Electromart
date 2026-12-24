@@ -27,6 +27,7 @@ import NotFound from './pages/NotFound';
 // Loaded only when somebody opens /admin
 const AdminLayout = lazy(() => import('./admin/AdminLayout'));
 const Overview = lazy(() => import('./admin/Overview'));
+const AdminOrders = lazy(() => import('./admin/Orders'));
 
 function App() {
   return (
@@ -37,6 +38,7 @@ function App() {
           <Routes>
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Overview />} />
+              <Route path="orders" element={<AdminOrders />} />
             </Route>
             <Route element={<Layout />}>
               <Route path="/" element={<HomePage />} />

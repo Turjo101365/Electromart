@@ -21,6 +21,21 @@
 .admin-tiles dt { color: var(--mute); font-size: .9rem; }
 .admin-tiles dd { font-size: 1.6rem; font-weight: 700; line-height: 1.2; }
 
+.admin-search { max-width: 340px; }
+.admin-none { padding: 32px 0; }
+.admin-list { margin-top: 20px; border-top: 1px solid var(--ink); background: var(--panel); }
+.admin-list > li { border-bottom: 1px solid var(--rule); }
+.admin-list small { display: block; color: var(--mute); font-size: .84rem; font-weight: 400; }
+.admin-order { display: grid; grid-template-columns: 1fr 190px; align-items: center; gap: 16px; padding: 0 16px; }
+.admin-order-open { display: grid; grid-template-columns: 14px 1.2fr 1.4fr 1fr; align-items: center; gap: 16px; padding: 12px 0; text-align: left; min-width: 0; }
+.admin-order-open > i { color: var(--mute); font-size: .8rem; }
+.admin-money { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-order-more { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; padding: 4px 16px 20px 46px; }
+.admin-order-more li { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; font-variant-numeric: tabular-nums; }
+.admin-order-more address { display: flex; flex-direction: column; gap: 4px; font-style: normal; overflow-wrap: anywhere; }
+.admin-order-more a { color: var(--leaf); }
+.admin-pages { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 20px; }
+
 @media (max-width: 900px) {
   .admin-tiles { grid-template-columns: 1fr 1fr; }
   .admin-tiles > div { border-top: 1px solid var(--rule); border-left: 0; }
@@ -31,4 +46,10 @@
   .admin-top { padding: 12px 16px; }
   .admin-top nav { order: 3; width: 100%; }
   .admin-main { padding: 24px 16px 64px; }
+  .admin-search { max-width: none; }
+  .admin-order { grid-template-columns: 1fr; gap: 0; padding-bottom: 12px; }
+  .admin-order-open { grid-template-columns: 14px 1fr auto; gap: 4px 12px; }
+  .admin-order-open > span:nth-of-type(2) { grid-column: 2; grid-row: 2; }
+  .admin-order > select { margin-left: 26px; width: calc(100% - 26px); }
+  .admin-order-more { grid-template-columns: 1fr; gap: 16px; padding-left: 42px; }
 }
