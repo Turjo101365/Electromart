@@ -51,6 +51,8 @@ test('orders before the period are left out, and days follow the Dhaka calendar'
 
 test('best sellers and low stock', async () => {
   for (let i = 0; i < 10; i += 1) await buy(20);
+  // The list holds ten products, so leftovers of other tests must not push this one out
+  await pool.query('UPDATE products SET stock=50 WHERE stock <= 5');
   await pool.query('UPDATE products SET stock=2 WHERE id=$1', [product.id]);
   const { topProducts, lowStock } = await summary();
   const best = topProducts.find(p => p.id === product.id);

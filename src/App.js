@@ -28,6 +28,7 @@ import NotFound from './pages/NotFound';
 const AdminLayout = lazy(() => import('./admin/AdminLayout'));
 const Overview = lazy(() => import('./admin/Overview'));
 const AdminOrders = lazy(() => import('./admin/Orders'));
+const AdminProducts = lazy(() => import('./admin/Products'));
 
 function App() {
   return (
@@ -39,6 +40,7 @@ function App() {
             <Route path="/admin" element={<AdminLayout />}>
               <Route index element={<Overview />} />
               <Route path="orders" element={<AdminOrders />} />
+              <Route path="products" element={<AdminProducts />} />
             </Route>
             <Route element={<Layout />}>
               <Route path="/" element={<HomePage />} />
