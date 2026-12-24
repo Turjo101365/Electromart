@@ -23,7 +23,8 @@ test('a wrong key keeps the panel closed and says why', async () => {
 });
 
 test('after signing in the numbers are loaded with the session token', async () => {
-  const summary = { days: 30, orders: 12, revenue: 45000, average: 3750, waiting: 4, cancelled: 1, daily: [], topProducts: [], lowStock: [] };
+  const summary = { days: 30, orders: 12, revenue: 45000, average: 3750, waiting: 4, cancelled: 1, daily: [{ day: '2026-01-04', orders: 0, revenue: 0 }, { day: '2026-01-05', orders: 12, revenue: 45000 }],
+    topProducts: [{ id: 1, name: 'Desk Fan', sold: 9, revenue: 13500 }], lowStock: [{ id: 2, name: 'Kettle', stock: 0 }] };
   global.fetch = jest.fn(url => {
     if (url.endsWith('/admin/login')) return reply(200, { token: 'tok', expiresAt: new Date(Date.now() + 1e6).toISOString() });
     if (url.includes('/admin/summary')) return reply(200, summary);
@@ -31,7 +32,11 @@ test('after signing in the numbers are loaded with the session token', async () 
   });
   render(<App />);
   await signIn();
-  expect(await screen.findByText('৳45,000')).toBeInTheDocument();
+  expect((await screen.findAllByText('৳45,000')).length).toBe(2); // the tile and the table
+  expect(screen.getByText('9 sold')).toBeInTheDocument();
+  expect(screen.getByText('Sold out')).toBeInTheDocument();
+  fireEvent.keyDown(screen.getByRole('img', { name: 'Sales per day' }), { key: 'ArrowLeft' });
+  expect(screen.getByText(/5 Jan · 12 orders/)).toBeInTheDocument();
   const [, options] = global.fetch.mock.calls.find(([url]) => url.includes('/admin/summary'));
   expect(options.headers.Authorization).toBe('Bearer tok');
 });

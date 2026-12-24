@@ -111,7 +111,7 @@ module.exports = function createAdmin({ jwtSecret, adminKey, pool, orderOut, pro
          FROM orders, jsonb_array_elements(items) i
          WHERE status <> 'Cancelled' AND ${inPeriod}
          GROUP BY 1 ORDER BY sold DESC, id LIMIT 5`, [days]),
-      pool.query('SELECT id, name, stock FROM products WHERE stock <= 5 ORDER BY stock, id LIMIT 10'),
+      pool.query('SELECT id, name, stock FROM products WHERE stock <= 5 AND NOT hidden ORDER BY stock, id LIMIT 10'),
     ]);
     const { orders, revenue, cancelled, waiting } = totals.rows[0];
     res.json({
