@@ -121,5 +121,25 @@ module.exports = function createAdmin({ jwtSecret, adminKey, pool, orderOut, pro
     });
   }));
 
+  // Contact messages, unanswered ones first
+  router.get('/messages', wrap(async (_req, res) => {
+    const { rows } = await pool.query(
+      `SELECT id, name, email, subject, body, answered, created_at AS "createdAt" FROM messages
+       WHERE kind = 'contact' ORDER BY answered, created_at DESC, id DESC LIMIT 200`
+    );
+    const waiting = await pool.query("SELECT count(*)::int AS n FROM messages WHERE kind = 'contact' AND NOT answered");
+    res.json({ messages: rows, waiting: waiting.rows[0].n });
+  }));
+
+  router.patch('/messages/:id', wrap(async (req, res) => {
+    if (typeof req.body?.answered !== 'boolean') return res.status(400).json({ error: 'Send answered: true or false' });
+    const { rowCount } = await pool.query("UPDATE messages SET answered = $1 WHERE id = $2 AND kind = 'contact'", [
+      req.body.answered,
+      /^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0,
+    ]);
+    if (!rowCount) return res.status(404).json({ error: 'Message not found' });
+    res.json({ ok: true });
+  }));
+
   return { router, requireAdmin };
 };

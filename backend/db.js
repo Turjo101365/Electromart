@@ -75,6 +75,7 @@ async function migrate() {
       body TEXT,
       created_at TIMESTAMPTZ DEFAULT now()
     );
+    ALTER TABLE messages ADD COLUMN IF NOT EXISTS answered BOOLEAN NOT NULL DEFAULT FALSE;
   `);
 }
 
