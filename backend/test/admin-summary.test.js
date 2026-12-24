@@ -8,7 +8,7 @@ let product;
 before(async () => {
   await start();
   admin = await asAdmin();
-  product = (await pool.query('SELECT id, price FROM products ORDER BY id DESC LIMIT 1')).rows[0];
+  product = (await pool.query('SELECT id, price FROM products WHERE id < 1000 ORDER BY id DESC LIMIT 1')).rows[0];
   await pool.query('UPDATE products SET stock=1000 WHERE id=$1', [product.id]);
 });
 after(stop);

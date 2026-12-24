@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const adminProducts = require('./adminProducts');
 
 const TOKEN_HOURS = 12;
 const MAX_FAILURES = 5;
@@ -20,7 +21,7 @@ const pageNumber = v => {
   return n >= 1 ? Math.min(n, 100000) : 1;
 };
 
-module.exports = function createAdmin({ jwtSecret, adminKey, pool, orderOut, orderStatuses }) {
+module.exports = function createAdmin({ jwtSecret, adminKey, pool, orderOut, productOut, orderStatuses }) {
   const router = express.Router();
   const failures = new Map(); // address -> { count, until }
 
@@ -54,6 +55,7 @@ module.exports = function createAdmin({ jwtSecret, adminKey, pool, orderOut, ord
 
   router.use(requireAdmin);
   router.get('/me', (_req, res) => res.json({ role: 'admin' }));
+  router.use('/products', adminProducts({ pool, productOut, wrap }));
 
   // Newest first. ?status=Shipped&page=2&q=name, phone, email or order number
   router.get('/orders', wrap(async (req, res) => {

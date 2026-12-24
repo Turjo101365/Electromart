@@ -83,7 +83,7 @@ const isEmail = s => typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
 app.use(readUser);
 
 // ---------- routes ----------
-const admin = createAdmin({ jwtSecret: JWT_SECRET, adminKey: ADMIN_KEY, pool, orderOut, orderStatuses: ORDER_STATUSES });
+const admin = createAdmin({ jwtSecret: JWT_SECRET, adminKey: ADMIN_KEY, pool, orderOut, productOut, orderStatuses: ORDER_STATUSES });
 app.use('/api/admin', admin.router);
 
 app.get('/api/health', wrap(async (_req, res) => {
@@ -94,7 +94,7 @@ app.get('/api/health', wrap(async (_req, res) => {
 app.get('/api/catalog', wrap(async (_req, res) => {
   const [cats, prods] = await Promise.all([
     pool.query('SELECT * FROM categories ORDER BY sort'),
-    pool.query('SELECT * FROM products ORDER BY id'),
+    pool.query('SELECT * FROM products WHERE NOT hidden ORDER BY id'),
   ]);
   res.json({
     shipping,
@@ -104,7 +104,7 @@ app.get('/api/catalog', wrap(async (_req, res) => {
 }));
 
 app.get('/api/products/:id', wrap(async (req, res) => {
-  const { rows } = await pool.query('SELECT * FROM products WHERE id=$1', [Number(req.params.id) || 0]);
+  const { rows } = await pool.query('SELECT * FROM products WHERE id=$1 AND NOT hidden', [Number(req.params.id) || 0]);
   if (!rows[0]) return res.status(404).json({ error: 'Product not found' });
   res.json(productOut(rows[0]));
 }));
@@ -201,7 +201,7 @@ app.post('/api/orders', wrap(async (req, res) => {
     await client.query('BEGIN');
     const lines = [];
     for (const { id, qty } of wanted) {
-      const { rows } = await client.query('SELECT * FROM products WHERE id=$1 FOR UPDATE', [id]);
+      const { rows } = await client.query('SELECT * FROM products WHERE id=$1 AND NOT hidden FOR UPDATE', [id]);
       const p = rows[0];
       if (!p) throw Object.assign(new Error('A product in your cart no longer exists'), { status: 400 });
       if (p.stock < qty) throw Object.assign(new Error(`Only ${p.stock} left of ${p.name}`), { status: 409 });
