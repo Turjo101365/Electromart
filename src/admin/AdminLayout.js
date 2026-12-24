@@ -13,6 +13,7 @@ export const useAdmin = () => useContext(AdminContext);
 const PAGES = [
   { to: '/admin', end: true, icon: 'fa-chart-column', label: 'admin.overview' },
   { to: '/admin/orders', icon: 'fa-box', label: 'admin.orders' },
+  { to: '/admin/products', icon: 'fa-tags', label: 'admin.products' },
 ];
 
 const readToken = () => {

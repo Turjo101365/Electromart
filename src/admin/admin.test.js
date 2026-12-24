@@ -68,3 +68,30 @@ test('an order is opened and its status changed', async () => {
   const [, options] = global.fetch.mock.calls.find(([url]) => url.endsWith('/orders/EM1/status'));
   expect([options.method, options.body]).toEqual(['PATCH', '{"status":"Shipped"}']);
 });
+
+test('stock is changed in the product list, and a wrong number is put back', async () => {
+  sessionStorage.setItem('em_admin', JSON.stringify({ token: 'tok', expiresAt: new Date(Date.now() + 1e6).toISOString() }));
+  window.history.pushState({}, '', '/admin/products');
+  const products = [
+    { id: 1, name: 'Desk Fan', brand: 'Walton', category: 'audio', price: 1500, stock: 3, hidden: false, images: ['x'] },
+    { id: 2, name: 'Kettle', brand: 'Miyako', category: 'audio', price: 900, stock: 30, hidden: true, images: ['x'] },
+  ];
+  global.fetch = jest.fn(url => (url.includes('/admin/products') ? reply(200, products) : reply(500, {})));
+  render(<App />);
+  const field = await screen.findByLabelText('Stock of Desk Fan');
+  const saved = () => global.fetch.mock.calls.filter(([, o]) => o.method === 'PUT').map(([url, o]) => [url.split('/').pop(), o.body]);
+
+  fireEvent.change(field, { target: { value: '-4' } });
+  fireEvent.blur(field);
+  expect(field).toHaveValue(3);
+  expect(saved()).toEqual([]);
+
+  fireEvent.change(field, { target: { value: '12' } });
+  fireEvent.blur(field);
+  expect(await screen.findByText('Desk Fan saved')).toBeInTheDocument();
+  expect(saved()).toEqual([['1', '{"stock":12}']]);
+
+  fireEvent.click(screen.getByRole('button', { name: 'Hidden 1' }));
+  expect(screen.queryByText('Desk Fan')).toBeNull();
+  expect(screen.getByRole('button', { name: 'Show in shop' })).toBeInTheDocument();
+});
