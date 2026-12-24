@@ -57,6 +57,10 @@ test('best sellers and low stock', async () => {
   assert.ok(topProducts.every((p, i) => i === 0 || topProducts[i - 1].sold >= p.sold));
   assert.equal(best.revenue, best.sold * product.price);
   assert.ok(lowStock.some(p => p.id === product.id && p.stock === 2));
+
+  await pool.query('UPDATE products SET hidden=TRUE WHERE id=$1', [product.id]);
+  assert.ok(!(await summary()).lowStock.some(p => p.id === product.id));
+  await pool.query('UPDATE products SET hidden=FALSE WHERE id=$1', [product.id]);
 });
 
 test('an unknown period falls back to 30 days', async () => {
