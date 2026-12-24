@@ -294,11 +294,17 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ error: err.status ? err.message : 'Something went wrong, please try again' });
 });
 
-(async () => {
+async function start() {
   await migrate();
   await seed();
-  app.listen(PORT, () => console.log(`ElectroMart API listening on ${PORT}`));
-})().catch(e => {
-  console.error('Failed to start:', e);
-  process.exit(1);
-});
+  return app.listen(PORT, () => console.log(`ElectroMart API listening on ${PORT}`));
+}
+
+if (require.main === module) {
+  start().catch(e => {
+    console.error('Failed to start:', e);
+    process.exit(1);
+  });
+}
+
+module.exports = { app, start };
