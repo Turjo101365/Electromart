@@ -100,7 +100,7 @@ test('tracking hides the customer, and cancelling returns the stock', async () =
   const tracked = await call('GET', `/api/orders/track/${order.id}`);
   assert.equal(tracked.body.customer, undefined);
   const path = `/api/orders/${order.id}/status`;
-  assert.equal((await call('PATCH', path, { status: 'Cancelled' })).status, 403);
+  assert.equal((await call('PATCH', path, { status: 'Cancelled' })).status, 401);
   assert.equal((await call('PATCH', path, { status: 'Cancelled' }, { 'x-admin-key': 'test-admin-key' })).status, 200);
   assert.equal(await stockOf(a), 10);
 });

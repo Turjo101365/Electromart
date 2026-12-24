@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const { pool, migrate, seed, shipping } = require('./db');
+const createAdmin = require('./admin');
 
 const PORT = process.env.PORT || 5000;
 if (process.env.NODE_ENV === 'production' && !process.env.JWT_SECRET) {
@@ -15,6 +16,8 @@ const ADMIN_KEY = process.env.ADMIN_KEY;
 const ORDER_STATUSES = ['Processing', 'Confirmed', 'Shipped', 'Out for delivery', 'Delivered', 'Cancelled'];
 
 const app = express();
+// Render puts one proxy in front; without this every visitor would share its address
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : '*' }));
 app.use(express.json({ limit: '100kb' }));
 
@@ -58,7 +61,7 @@ const readUser = (req, _res, next) => {
   const h = req.headers.authorization || '';
   if (h.startsWith('Bearer ')) {
     try {
-      req.userId = jwt.verify(h.slice(7), JWT_SECRET).sub;
+      req.userId = jwt.verify(h.slice(7), JWT_SECRET).sub; // admin tokens have no sub
     } catch {
       /* invalid token: treat as guest */
     }
@@ -80,6 +83,9 @@ const isEmail = s => typeof s === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
 app.use(readUser);
 
 // ---------- routes ----------
+const admin = createAdmin({ jwtSecret: JWT_SECRET, adminKey: ADMIN_KEY, pool, orderOut, orderStatuses: ORDER_STATUSES });
+app.use('/api/admin', admin.router);
+
 app.get('/api/health', wrap(async (_req, res) => {
   await pool.query('SELECT 1');
   res.json({ ok: true });
@@ -242,9 +248,8 @@ app.get('/api/orders/track/:code', wrap(async (req, res) => {
   res.json(orderOut(rows[0], { full: false }));
 }));
 
-// Admin: update order status (requires ADMIN_KEY header).
-app.patch('/api/orders/:code/status', wrap(async (req, res) => {
-  if (!ADMIN_KEY || req.headers['x-admin-key'] !== ADMIN_KEY) return res.status(403).json({ error: 'Forbidden' });
+// Admin: update order status (admin token, or the ADMIN_KEY header for scripts).
+app.patch('/api/orders/:code/status', admin.requireAdmin, wrap(async (req, res) => {
   if (!ORDER_STATUSES.includes(req.body?.status)) return res.status(400).json({ error: `Status must be one of ${ORDER_STATUSES.join(', ')}` });
   const client = await pool.connect();
   try {
