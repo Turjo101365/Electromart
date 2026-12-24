@@ -157,6 +157,27 @@ app.put('/api/auth/password', requireUser, wrap(async (req, res) => {
 }));
 
 // Orders
+
+// One line per product, 1 to 20 pieces each. Sorted by id so that two orders with the same products
+// lock the rows in the same order and cannot block each other.
+const cartLines = items => {
+  const byId = new Map();
+  for (const it of items) {
+    const id = Math.trunc(Number(it?.id)) || 0;
+    const qty = Math.max(1, Math.trunc(Number(it?.qty)) || 1);
+    byId.set(id, Math.min(20, (byId.get(id) || 0) + qty));
+  }
+  return [...byId].map(([id, qty]) => ({ id, qty })).sort((a, b) => a.id - b.id);
+};
+
+const newOrderCode = async client => {
+  for (;;) {
+    const code = 'EM' + crypto.randomInt(100000, 1000000);
+    const { rowCount } = await client.query('SELECT 1 FROM orders WHERE code=$1', [code]);
+    if (!rowCount) return code;
+  }
+};
+
 app.post('/api/orders', wrap(async (req, res) => {
   const { items, customer, payment } = req.body || {};
   if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: 'Your cart is empty' });
@@ -164,13 +185,13 @@ app.post('/api/orders', wrap(async (req, res) => {
     return res.status(400).json({ error: 'Please fill in your name, phone, email and address' });
   }
 
+  const wanted = cartLines(items);
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
     const lines = [];
-    for (const it of items) {
-      const qty = Math.max(1, Math.min(20, Number(it.qty) || 1));
-      const { rows } = await client.query('SELECT * FROM products WHERE id=$1 FOR UPDATE', [Number(it.id) || 0]);
+    for (const { id, qty } of wanted) {
+      const { rows } = await client.query('SELECT * FROM products WHERE id=$1 FOR UPDATE', [id]);
       const p = rows[0];
       if (!p) throw Object.assign(new Error('A product in your cart no longer exists'), { status: 400 });
       if (p.stock < qty) throw Object.assign(new Error(`Only ${p.stock} left of ${p.name}`), { status: 409 });
@@ -180,7 +201,7 @@ app.post('/api/orders', wrap(async (req, res) => {
     const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
     const area = customer.area === 'inside' ? 'inside' : 'outside';
     const ship = shippingFor(subtotal, area);
-    const code = 'EM' + crypto.randomInt(100000, 999999);
+    const code = await newOrderCode(client);
     const cust = {
       name: String(customer.name).slice(0, 100),
       email: String(customer.email).slice(0, 200),
