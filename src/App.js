@@ -29,6 +29,7 @@ const AdminLayout = lazy(() => import('./admin/AdminLayout'));
 const Overview = lazy(() => import('./admin/Overview'));
 const AdminOrders = lazy(() => import('./admin/Orders'));
 const AdminProducts = lazy(() => import('./admin/Products'));
+const AdminProductForm = lazy(() => import('./admin/ProductForm'));
 
 function App() {
   return (
@@ -41,6 +42,8 @@ function App() {
               <Route index element={<Overview />} />
               <Route path="orders" element={<AdminOrders />} />
               <Route path="products" element={<AdminProducts />} />
+              <Route path="products/new" element={<AdminProductForm />} />
+              <Route path="products/:id" element={<AdminProductForm />} />
             </Route>
             <Route element={<Layout />}>
               <Route path="/" element={<HomePage />} />
