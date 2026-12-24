@@ -41,6 +41,8 @@ async function migrate() {
       description_bn TEXT,
       specs JSONB DEFAULT '{}'
     );
+    ALTER TABLE products ADD COLUMN IF NOT EXISTS edited_at TIMESTAMPTZ;
+    ALTER TABLE products ADD COLUMN IF NOT EXISTS hidden BOOLEAN NOT NULL DEFAULT FALSE;
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
       name TEXT NOT NULL,
@@ -77,7 +79,8 @@ async function migrate() {
 }
 
 // Keeps the catalogue in sync with src/data/catalog.json on every start.
-// Stock is only set for new products so sales are not overwritten.
+// Stock is only set for new products so sales are not overwritten, and products that were
+// changed in the admin panel (edited_at) keep those changes.
 async function seed() {
   const client = await pool.connect();
   try {
@@ -94,7 +97,8 @@ async function seed() {
         `INSERT INTO products (id, name, brand, category, price, old_price, rating, reviews, stock, badge, featured, images, description_en, description_bn, specs)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
          ON CONFLICT (id) DO UPDATE SET name=$2, brand=$3, category=$4, price=$5, old_price=$6, rating=$7, reviews=$8,
-           badge=$10, featured=$11, images=$12, description_en=$13, description_bn=$14, specs=$15`,
+           badge=$10, featured=$11, images=$12, description_en=$13, description_bn=$14, specs=$15
+         WHERE products.edited_at IS NULL`,
         [
           p.id, p.name, p.brand, p.category, p.price, p.oldPrice, p.rating, p.reviews, p.stock, p.badge, p.featured,
           JSON.stringify(p.photos.map(id => photo(id))), p.description.en, p.description.bn, JSON.stringify(p.specs),
