@@ -4,6 +4,7 @@ import home from './shop/home';
 import shop from './shop/shop';
 import categories from './shop/categories';
 import cart from './shop/cart';
+import orders from './shop/orders';
 
 // UI text in English (en) and Bangla (bn). Use {name} placeholders for values.
 const strings = {
@@ -14,28 +15,7 @@ const strings = {
     ...shop.en,
     ...categories.en,
     ...cart.en,
-    // wishlist & track
-    'wish.title': 'My Wishlist',
-    'wish.saved': '{n} saved item(s)',
-    'wish.addAll': 'Add all to cart',
-    'wish.empty': 'Your wishlist is empty',
-    'wish.emptySub': 'Tap the heart on any product to save it for later.',
-    'wish.discover': 'Discover Products',
-    'track.title': 'Track Your Order',
-    'track.sub': 'Enter your order ID to see delivery status.',
-    'track.ph': 'Order ID, e.g. EM123456',
-    'track.btn': 'Track',
-    'track.notFound': "We couldn't find order #{id}",
-    'track.notFoundSub': 'Please check the ID in your confirmation, or contact support.',
-    'track.placed': 'Placed on {date}',
-    'status.Processing': 'Processing',
-    'status.Confirmed': 'Confirmed',
-    'status.Shipped': 'Shipped',
-    'status.Out for delivery': 'Out for delivery',
-    'status.Delivered': 'Delivered',
-    'status.Cancelled': 'Cancelled',
-    'step.placed': 'Order placed',
-
+    ...orders.en,
     // auth
     'auth.sideTitle': 'Your one-stop shop for genuine electronics',
     'auth.side1': 'Track orders in real time',
@@ -177,27 +157,7 @@ const strings = {
     ...shop.bn,
     ...categories.bn,
     ...cart.bn,
-    'wish.title': 'আমার উইশলিস্ট',
-    'wish.saved': '{n} টি সংরক্ষিত পণ্য',
-    'wish.addAll': 'সবগুলো কার্টে যোগ করুন',
-    'wish.empty': 'আপনার উইশলিস্ট খালি',
-    'wish.emptySub': 'পরে কেনার জন্য যেকোনো পণ্যের হার্ট আইকনে চাপুন।',
-    'wish.discover': 'পণ্য দেখুন',
-    'track.title': 'অর্ডার ট্র্যাক করুন',
-    'track.sub': 'ডেলিভারির অবস্থা জানতে আপনার অর্ডার আইডি লিখুন।',
-    'track.ph': 'অর্ডার আইডি, যেমন EM123456',
-    'track.btn': 'ট্র্যাক',
-    'track.notFound': '#{id} অর্ডারটি পাওয়া যায়নি',
-    'track.notFoundSub': 'কনফার্মেশনে থাকা আইডিটি আবার দেখুন অথবা সাপোর্টে যোগাযোগ করুন।',
-    'track.placed': 'অর্ডারের সময়: {date}',
-    'status.Processing': 'প্রসেসিং',
-    'status.Confirmed': 'কনফার্মড',
-    'status.Shipped': 'পাঠানো হয়েছে',
-    'status.Out for delivery': 'ডেলিভারির পথে',
-    'status.Delivered': 'ডেলিভারি সম্পন্ন',
-    'status.Cancelled': 'বাতিল',
-    'step.placed': 'অর্ডার গৃহীত',
-
+    ...orders.bn,
     'auth.sideTitle': 'অরিজিনাল ইলেকট্রনিক্সের নির্ভরযোগ্য ঠিকানা',
     'auth.side1': 'রিয়েল টাইমে অর্ডার ট্র্যাক করুন',
     'auth.side2': 'উইশলিস্টে পছন্দের পণ্য রাখুন',
