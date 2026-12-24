@@ -36,7 +36,7 @@ Tables are created and the catalogue is seeded automatically when the API starts
 | --- | --- | --- |
 | API | `DATABASE_URL` | PostgreSQL connection string |
 | API | `JWT_SECRET` | Secret used to sign login tokens |
-| API | `ADMIN_KEY` | Key for updating order status (see below) |
+| API | `ADMIN_KEY` | Key for signing in at `/admin` and for scripts (see below) |
 | API | `CORS_ORIGIN` | Optional, comma-separated allowed origins (default: all) |
 | Website | `REACT_APP_API_URL` | URL of the API, set at build time |
 

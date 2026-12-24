@@ -51,7 +51,7 @@
 
 Student storefronts usually trust the browser: prices, stock and orders can be tampered with and vanish on refresh. ElectroMart is a complete store — catalogue, cart and wishlist, checkout, accounts, order history and public order tracking — where the API owns prices, stock and order status.
 
-Two rules hold everywhere: **the server decides every price and every stock count**, and **the catalogue lives in one file** (`src/data/catalog.json`), synced into the database on every start.
+Two rules hold everywhere: **the server decides every price and every stock count**, and **the catalogue starts from one file** (`src/data/catalog.json`), synced into the database on every start without touching what the owner changed in the admin panel.
 
 ### Key features
 
@@ -60,6 +60,7 @@ Two rules hold everywhere: **the server decides every price and every stock coun
 - **Checkout:** delivery inside Dhaka ৳60, outside ৳120, free over ৳5,000; cash-on-delivery style orders with a tracking code.
 - **Accounts:** sign up, log in, profile, password change and order history.
 - **Order tracking:** public tracking by code, without personal details.
+- **Admin panel:** sales per day, orders, products, stock and messages at `/admin`, in Bangla and English.
 - **Bilingual and themed:** Bangla ⇄ English on every page; opens in light, with a dark toggle for the visit.
 
 ### Endpoints
@@ -73,8 +74,13 @@ Two rules hold everywhere: **the server decides every price and every stock coun
 | `POST /api/orders` | Place an order; prices and stock checked on the server |
 | `GET /api/orders/mine` | The signed-in customer's orders |
 | `GET /api/orders/track/{code}` | Public order tracking |
-| `PATCH /api/orders/{code}/status` | Update status with the `x-admin-key` header |
 | `POST /api/newsletter`, `POST /api/contact` | Newsletter and contact form |
+| `POST /api/admin/login` | Trade the admin key for a 12-hour token |
+| `GET /api/admin/summary` | Sales, best sellers and low stock for 7, 30 or 90 days |
+| `GET /api/admin/orders`, `GET /api/admin/orders/{code}` | Orders with their customer; filter, search, pages |
+| `PATCH /api/orders/{code}/status` | Change the status of an order (admin) |
+| `GET` / `POST /api/admin/products`, `PUT /api/admin/products/{id}` | List, add, edit and hide products |
+| `GET /api/admin/messages`, `PATCH /api/admin/messages/{id}` | Contact messages and whether they were answered |
 
 ## Screenshots
 
@@ -86,6 +92,15 @@ Every page, one picture each, in the light theme. Captured from the live site.
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/product.webp" alt="Product page"><br><sub><b>Product page</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/cart.webp" alt="Cart"><br><sub><b>Cart</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/track-order.webp" alt="Track an order"><br><sub><b>Track an order</b></sub></td><td width="50%" valign="top"><img src="docs/screens/pages/login.webp" alt="Login"><br><sub><b>Login</b></sub></td></tr>
 <tr><td width="50%" valign="top"><img src="docs/screens/pages/faq.webp" alt="FAQ"><br><sub><b>FAQ</b></sub></td></tr>
+</table>
+
+### Admin panel
+
+Captured from a local copy with made-up customers and orders.
+
+<table>
+<tr><td width="50%" valign="top"><img src="docs/screens/admin/overview.webp" alt="Admin overview with sales per day"><br><sub><b>Overview</b></sub></td><td width="50%" valign="top"><img src="docs/screens/admin/orders.webp" alt="Admin order list"><br><sub><b>Orders</b></sub></td></tr>
+<tr><td width="50%" valign="top"><img src="docs/screens/admin/product.webp" alt="Admin form to edit a product, in Bangla"><br><sub><b>Edit a product</b></sub></td></tr>
 </table>
 
 ## Design
@@ -114,15 +129,17 @@ flowchart LR
     W -- "HTTPS JSON + JWT" --> A["Express API<br/>(Render web service)"]
     A --> DB[("PostgreSQL<br/>products, users, orders")]
     K["src/data/catalog.json"] -- "synced on start" --> DB
-    O["Store owner"] -- "x-admin-key" --> A
+    O["Store owner"] -- "/admin, signed in with the admin key" --> W
 ```
 
 | File | Responsibility |
 |---|---|
 | `backend/server.js` | Express API: catalogue, auth, orders, tracking, status updates |
+| `backend/admin.js`, `backend/adminProducts.js` | Admin API: sign-in, orders, sales summary, products, messages |
 | `backend/db.js` | PostgreSQL pool, migrations and catalogue sync |
-| `src/data/catalog.json` | Products, categories and delivery charges — edit this to change the store |
+| `src/data/catalog.json` | Products, categories and delivery charges — the starting catalogue |
 | `src/pages/` | Home, category, product, deals, cart, wishlist, checkout, tracking, profile, auth, policy, FAQ |
+| `src/admin/` | Admin panel, loaded only when `/admin` is opened |
 | `src/components/` | Navbar, footer, product cards and carousel, page header, offer popup |
 | `src/context/ShopContext.js` | Cart, wishlist and account state |
 | `src/i18n/` | Bangla and English strings and the language switch |
@@ -182,7 +199,7 @@ DATABASE_URL=postgres://user:pass@localhost:5432/electromart JWT_SECRET=dev ADMI
 npm install && REACT_APP_API_URL=http://localhost:5000 npm start                                     # store on :3000
 ```
 
-The API creates its tables and syncs `src/data/catalog.json` on start. Update an order: `curl -X PATCH …/api/orders/EM123456/status -H "x-admin-key: dev" -H "Content-Type: application/json" -d '{"status":"Shipped"}'`.
+The API creates its tables and syncs `src/data/catalog.json` on start. Open `http://localhost:3000/admin` and sign in with the `ADMIN_KEY`, or update an order from a script: `curl -X PATCH …/api/orders/EM123456/status -H "x-admin-key: dev" -H "Content-Type: application/json" -d '{"status":"Shipped"}'`.
 
 ## Deploy
 
@@ -200,7 +217,7 @@ The API creates its tables and syncs `src/data/catalog.json` on start. Update an
 |---|---|---|
 | `DATABASE_URL` | API | PostgreSQL connection string |
 | `JWT_SECRET` | API | Signs login tokens (30-day expiry) |
-| `ADMIN_KEY` | API | Key for updating order status |
+| `ADMIN_KEY` | API | Key for signing in at `/admin` |
 | `CORS_ORIGIN` | API | Optional comma-separated allowed origins (default: all) |
 | `REACT_APP_API_URL` | Store | API URL, set at build time |
 
@@ -210,20 +227,21 @@ The API creates its tables and syncs `src/data/catalog.json` on start. Update an
 |---|---|
 | Orders | One transaction with row locks: no overselling, no half-written orders |
 | Status | Status changes run in a transaction and keep stock consistent on cancel / un-cancel |
-| Catalogue | Synced from one JSON file on every start |
+| Catalogue | Synced from one JSON file on every start; products changed in the admin panel keep their changes |
 | Input | JSON bodies limited to 100 KB; required checkout fields validated |
 
 ## Limitations
 
 - No real payment gateway; orders are cash-on-delivery style.
-- Order status is updated with a shared admin key, not a full admin panel.
+- The admin panel has one shared key, not an account per employee. Product pictures are links, not uploads.
 - The free Render services sleep when idle, so the first visit can be slow.
 
 ## Security and privacy
 
 - Passwords are hashed with bcrypt; sessions are JWTs.
 - Public tracking shows order status without personal details.
-- Status updates need the admin key; secrets are generated by Render and never committed.
+- The admin API needs the admin key or a token made with it. Five wrong keys block an address for 15 minutes, and the browser keeps the session only while the tab is open.
+- Secrets are generated by Render and never committed.
 
 ## Credits
 
